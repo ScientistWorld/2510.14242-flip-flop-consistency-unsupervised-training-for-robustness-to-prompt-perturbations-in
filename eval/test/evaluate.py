@@ -82,11 +82,31 @@ def format_f1s(rows: list[dict]) -> list[float]:
     return values
 
 
+def min_label_recall(rows: list[dict], num_labels: int) -> float:
+    if not rows:
+        return 0.0
+    gold = [int(row["gold"]) for row in rows]
+    label_totals = {label: sum(1 for value in gold if value == label) for label in range(num_labels)}
+    if any(total == 0 for total in label_totals.values()):
+        return 0.0
+
+    num_formats = len(rows[0]["predictions"])
+    recalls = []
+    for format_id in range(num_formats):
+        preds = [int(row["predictions"][format_id]) for row in rows]
+        for label in range(num_labels):
+            correct = sum(1 for target, pred in zip(gold, preds) if target == label and pred == label)
+            recalls.append(correct / label_totals[label])
+    return float(min(recalls) * 100.0) if recalls else 0.0
+
+
 def summarize_predictions(rows: list[dict], num_labels: int = 2) -> dict[str, float]:
     f1s = format_f1s(rows)
     return {
         "mean_f1": float(np.mean(f1s)) if f1s else 0.0,
+        "worst_format_f1": float(min(f1s)) if f1s else 0.0,
         "std_f1": float(np.std(f1s, ddof=0)) if f1s else 0.0,
+        "min_label_recall": min_label_recall(rows, num_labels),
         "observed_agreement": observed_agreement(rows, num_labels),
     }
 

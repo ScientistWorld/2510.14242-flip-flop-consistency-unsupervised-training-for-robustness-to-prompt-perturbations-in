@@ -7,15 +7,28 @@
       "metrics": {
         "mean_f1": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Average macro-F1 across prompt formats on the RTE perturbation benchmark."
+        },
+        "worst_format_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Worst macro-F1 over prompt formats, rewarding methods that do not hide failures behind the average."
         },
         "std_f1": {
           "higher_is_better": false,
-          "coefficient": -0.4
+          "coefficient": -0.35,
+          "description": "Variation in macro-F1 across prompt formats; lower values indicate prompt robustness."
+        },
+        "min_label_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Minimum class recall over labels and prompt formats, penalizing single-label or class-skewed shortcuts."
         },
         "observed_agreement": {
           "higher_is_better": true,
-          "coefficient": 0.6
+          "coefficient": 0.45,
+          "description": "Pairwise agreement among prompt-format predictions, measuring prediction stability under wording changes."
         }
       },
       "results": {
