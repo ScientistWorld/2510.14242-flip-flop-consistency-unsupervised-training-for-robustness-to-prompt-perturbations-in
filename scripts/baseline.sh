@@ -18,7 +18,8 @@ set -euo pipefail
 cd /home/user
 
 LIMIT="${RTE_EVAL_LIMIT:-}"
-ARGS=(--output outputs/base_rte/predictions.jsonl --bf16)
+MODEL="${F2C_MODEL:-data/downloads/Qwen2.5-3B-Instruct}"
+ARGS=(--base-model "$MODEL" --output outputs/base_rte/predictions.jsonl --bf16)
 if [ -n "$LIMIT" ]; then
   ARGS+=(--limit "$LIMIT")
 fi

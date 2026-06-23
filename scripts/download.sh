@@ -9,8 +9,8 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: 3.1 GB
-# Estimated disk usage after extraction: 3.2 GB
+# Estimated total download size: 5.9 GB
+# Estimated disk usage after extraction: 5.9 GB
 #
 # This portability script writes only to workspace-local data/downloads/.
 # Current local runs may use cache symlinks, but a fresh clone can run this
@@ -31,12 +31,12 @@ for split in train validation test; do
   fi
 done
 
-mkdir -p "$ROOT/data/downloads/Qwen2.5-1.5B-Instruct"
-for file in .gitattributes LICENSE README.md config.json generation_config.json merges.txt model.safetensors tokenizer.json tokenizer_config.json vocab.json; do
-  out="$ROOT/data/downloads/Qwen2.5-1.5B-Instruct/${file}"
+mkdir -p "$ROOT/data/downloads/Qwen2.5-3B-Instruct"
+for file in .gitattributes LICENSE README.md config.json generation_config.json merges.txt model-00001-of-00002.safetensors model-00002-of-00002.safetensors model.safetensors.index.json tokenizer.json tokenizer_config.json vocab.json; do
+  out="$ROOT/data/downloads/Qwen2.5-3B-Instruct/${file}"
   if [ ! -e "$out" ]; then
     curl -L --fail --retry 5 -C - \
-      "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/${file}" \
+      "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/${file}" \
       -o "$out"
   fi
 done

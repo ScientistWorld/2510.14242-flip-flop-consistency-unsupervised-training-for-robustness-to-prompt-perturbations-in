@@ -26,4 +26,10 @@
 - This supports the consistency/variance part of the claim but not the no-accuracy-sacrifice part, so the milestone remains `method_runs`.
 - Added held-out adapter selection and reduced the scaled-run update strength for the next run.
 
+### [2026-06-23 16:57] - method_runs
+- Third GPU job completed with exit code 0.
+- Held-out adapter selection chose the initial adapter, so F2C matched Base exactly: mean F1 75.11, std F1 8.29, observed agreement 82.56.
+- This preserves the artifact pipeline but does not support the core claim because the trained method produced no evaluated change.
+- Downloaded Qwen2.5-3B-Instruct and updated the next run to use the paper-scale model with final-adapter evaluation.
+
 ## Stop Justification

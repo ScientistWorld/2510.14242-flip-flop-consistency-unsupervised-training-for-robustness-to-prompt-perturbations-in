@@ -131,7 +131,7 @@ def save_config(path: Path, args: argparse.Namespace, hp: F2CHyperParams) -> Non
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model", default="data/downloads/Qwen2.5-3B-Instruct")
     parser.add_argument("--output", default="checkpoints/f2c_rte")
     parser.add_argument("--cache-dir", default="data/downloads/hf_datasets")
     parser.add_argument("--train-limit", type=int, default=512)
@@ -225,7 +225,7 @@ def main() -> None:
             + args.selection_agreement_weight * metrics["observed_agreement"]
         )
 
-    best_state = _adapter_state_dict(model)
+    best_state = None
     best_score = float("-inf")
 
     def maybe_update_best(stage: str) -> None:
@@ -288,7 +288,7 @@ def main() -> None:
     progress.close()
 
     maybe_update_best("final")
-    if best_state:
+    if best_state is not None:
         missing, unexpected = model.load_state_dict(best_state, strict=False)
         stats["best_state_load"] = {"missing": len(missing), "unexpected": len(unexpected)}
     model.save_pretrained(out_dir)

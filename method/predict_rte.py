@@ -43,7 +43,7 @@ def load_model(base_model: str, adapter: str | None, device: torch.device, bf16:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base-model", default="data/downloads/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--base-model", default="data/downloads/Qwen2.5-3B-Instruct")
     parser.add_argument("--adapter", default=None)
     parser.add_argument("--cache-dir", default="data/downloads/hf_datasets")
     parser.add_argument("--split", default="validation")

@@ -6,6 +6,7 @@ import subprocess
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--base-model", default="data/downloads/Qwen2.5-3B-Instruct")
     parser.add_argument("--output", default="outputs/base_rte/predictions.jsonl")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--bf16", action="store_true")
@@ -14,6 +15,8 @@ def main() -> None:
         "python",
         "-m",
         "method.predict_rte",
+        "--base-model",
+        args.base_model,
         "--output",
         args.output,
         "--method-name",

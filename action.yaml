@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Second run improved agreement/variance but F1 still trails Base; rerun with weaker updates and held-out adapter selection."
+notes: "Run the RTE core experiment with Qwen2.5-3B-Instruct and final-adapter F2C evaluation after 1.5B selector chose the initial adapter."
