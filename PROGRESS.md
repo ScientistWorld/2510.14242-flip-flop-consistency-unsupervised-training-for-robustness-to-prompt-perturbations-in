@@ -19,6 +19,7 @@
 - Corrected checkpoint selection to follow the paper's validation mean-F1 rule rather than a composite of evaluation benefit and constraint metrics.
 - The audited rerun completed Base and CCE with the corrected PromptSource setup before an infrastructure kill interrupted F2C; both completed artifacts are reusable and scored by the common evaluator.
 - `scripts/reproduce.sh` is now resumable: it reuses completed Base/CCE/F2C artifacts and reruns only missing stages, avoiding loss of completed work after scheduler interruptions.
+- The focused F2C retry completed successfully and `validate.py --compare` passes with Base, CCE, and F2C all scored in `scoring/scores.json`.
 
 ## Results
 
@@ -32,14 +33,15 @@
 - Audited PromptSource/Qwen2.5-3B rerun completed before F2C:
   - Base: mean F1 71.47, std F1 8.71, observed agreement 78.76.
   - CCE: mean F1 72.70, std F1 7.47, observed agreement 79.60.
-  - F2C: not yet scored in this rerun because the scheduler killed the job after four F2C training examples; the loss was decreasing from 1.70 to 0.77 before interruption.
+  - F2C: mean F1 72.41, std F1 7.86, observed agreement 79.73.
 - The fourth run reaches `core_claim`: F2C improves mean F1 by 2.59 points, reduces std F1 by 2.77 points, and improves observed agreement by 2.90 points versus the matching Base artifact.
 - The CCE run adds ablation coverage within the same RTE target: another Table 1 proposed-method variant improves over Base on the same benefit and constraint metrics.
+- The audited final run independently supports `core_claim`: F2C improves over the matching Base by +0.94 mean F1, -0.85 std F1, and +0.96 observed agreement. CCE is slightly stronger than F2C on mean F1 and std F1 in this run, while F2C has the best observed agreement.
 
 ## Remaining
 
 - Higher milestones would require additional datasets from the paper, held-out prompt-format experiments, cross-dataset transfer, or additional baselines such as Swarm.
-- The next submitted run trains and evaluates only the missing F2C artifact, then reruns the common evaluator against the existing Base and CCE artifacts.
+- Held-out prompt-format experiments from Section 5.3 are not added to scoring because the markdown does not provide exact RTE held-out-format numeric references; adding invented reference values would violate the reproduction protocol.
 
 ## Issues
 
@@ -47,6 +49,7 @@
 - Held-out adapter selection on the 1.5B run selected the initial adapter, preserving F1 but removing the consistency gain. Selection is disabled for the next run so the trained final adapter is evaluated.
 - The final 3B run did not match the paper's RTE agreement value exactly, but it improved all three target metrics relative to its own Base run and is numerically in the same range as the paper.
 - Job `c697287e-918` was killed with exit code -9 after Hive reported the node was reassigned. This was an infrastructure interruption, not a model or data failure; Base and CCE artifacts from the same job remain valid and F2C is being retried alone.
+- Job `5d3ce46a-d42` completed the F2C retry successfully. The F2C gains are modest, so the final milestone is kept at `core_claim` rather than promoted to a higher milestone.
 
 ## Deviations from Paper
 

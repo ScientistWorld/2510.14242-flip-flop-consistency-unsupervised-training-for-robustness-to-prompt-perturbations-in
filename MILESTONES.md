@@ -25,5 +25,10 @@
 - Base scored mean F1 71.47, std F1 8.71, and observed agreement 78.76; CCE scored mean F1 72.70, std F1 7.47, and observed agreement 79.60.
 - Made `scripts/reproduce.sh` resumable and prepared a focused F2C-only retry that preserves the completed Base and CCE artifacts.
 
+### [2026-06-23 23:34] - core_claim
+- Job `5d3ce46a-d42` completed the missing F2C stage and validated the full RTE score file.
+- Final audited RTE scores are Base 71.47 / 8.71 / 78.76, CCE 72.70 / 7.47 / 79.60, and F2C 72.41 / 7.86 / 79.73 for mean F1 / std F1 / observed agreement.
+- F2C improves all three target metrics over the matching Base artifact, satisfying the core prompt-robustness claim with both benefit and constraint metrics.
+
 ## Stop Justification
-- Not stopped. Current submission retries the missing F2C run and evaluates it against the completed Base and CCE artifacts.
+- Stopping at `core_claim`. The core RTE claim is reproduced with the paper's actual F2C computation and reusable evaluation artifacts. Higher milestones would require additional paper datasets or held-out-format references not currently encoded with exact paper numbers.

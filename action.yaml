@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Retry only the missing F2C stage after the prior job was killed by node reassignment; reuse completed Base/CCE artifacts, evaluate all available outputs, and compare scores."
+notes: "Core RTE reproduction complete: F2C improves mean F1, prompt-format F1 dispersion, and observed agreement over Base using the paper's actual F2C algorithm; Base, CCE, and F2C are scored in scoring/scores.json."
