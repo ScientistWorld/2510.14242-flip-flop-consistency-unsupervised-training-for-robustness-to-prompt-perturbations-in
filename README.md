@@ -1,26 +1,178 @@
+# Overview
+
+- **Paper ID:** 2510.14242
+- **Title:** Flip-Flop Consistency: Unsupervised Training for Robustness to Prompt Perturbations in LLMs
+- **Domain:** NLP / prompt robustness / language model fine-tuning
+- **TL;DR:** The paper proposes an unsupervised fine-tuning objective that improves classification consistency across semantically equivalent prompt templates while preserving or improving task performance.
+
+## Short Summary
+
+LLMs can change discrete predictions when the same input is rendered with different prompt formats. This paper studies that prompt-perturbation instability on 11 classification datasets using PromptSource templates. The proposed Flip-Flop Consistency (F2C) method uses the model's own cross-template consensus as a training signal, then selectively aligns lower-confidence template outputs with confident majority-voting templates. On Qwen2.5-3B-Instruct with LoRA, F2C improves mean F1, observed agreement, and across-template F1 stability relative to the base model and swarm distillation on most datasets.
+
+## Key Results
+
+- Across 11 datasets, F2C reports average gains over the base model of +8.94 mean F1, +11.62 observed agreement, and -3.29 F1 standard deviation.
+- On the core RTE benchmark, Table 1 reports Base 77.90 mean F1 / 4.12 std F1 / 85.08 agreement, versus F2C 81.55 / 0.82 / 93.40.
+- In cross-dataset transfer, F2C improves mean F1 on 74/80 source-target pairs, observed agreement on 64/80, and reduces F1 standard deviation on 66/80.
+
+---
+
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+Large language models used for classification should give stable answers when a task input is expressed through different semantically equivalent prompt templates. In practice, surface changes such as wording, formatting, separators, label rendering, or template style can shift predictions and create large variation in reported performance.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a model be made more robust to prompt-template perturbations in an unsupervised setting, improving agreement across equivalent prompt formats without sacrificing task accuracy?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Prompt sensitivity makes benchmark results and deployed decisions depend on arbitrary formatting choices. A good solution would make classification behavior more reliable, reduce prompt-selection overhead, and support fairer multi-prompt evaluation.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should:
+
+- improve average task performance across prompt templates;
+- increase prediction agreement among templates for the same input;
+- reduce performance variance across templates;
+- avoid trivial collapse, such as predicting one label consistently while harming F1;
+- generalize beyond the exact dataset or prompt templates used for training.
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+The paper introduces Flip-Flop Consistency (F2C), an unsupervised fine-tuning method for classification LLMs under prompt perturbations. F2C combines majority-vote pseudo-label training with a confidence-aware distribution alignment loss that pulls uncertain or dissenting prompt formats toward confident majority-voting formats.
+
+## Approach
+
+For each example, the model scores every label under each semantically equivalent prompt template using length-normalized answer-token log likelihood. These scores define a per-template label distribution and prediction. If one label receives a strict majority of template predictions, that label becomes the consensus pseudo-label; examples without strict consensus are skipped.
+
+The first component, Consensus Cross-Entropy (CCE), trains every prompt template for that example to increase likelihood of the consensus answer. This uses no gold labels, only the model's own majority prediction across templates.
+
+F2C adds a second alignment component. Among templates that voted for the consensus label, it computes confidence margins between the consensus label and the best non-consensus label. If all templates agree confidently, it applies a Jensen-Shannon divergence loss among their consensus-answer token distributions. Otherwise, it selects the top-k confident majority voters as the consensus-confident set, places the remaining templates in the non-confident/non-consensus set, and applies:
+
+- JSD within the consensus-confident set;
+- KL divergence from each remaining template distribution toward the average consensus-confident distribution;
+- a sigmoid-scaled flip weight based on the consensus-label log-likelihood gap between the confident set and the remaining set, capped by fixed minimum and maximum weights.
+
+The total per-example objective is zero without strict majority, CCE plus JSD for unanimous confident examples, and CCE plus JSD plus flip KL alignment for split-consensus examples. The reported implementation fine-tunes Qwen2.5-3B-Instruct with LoRA adapters on attention and MLP projections.
+
+## Main Claims
+
+- **Primary claim:** F2C improves robustness to prompt perturbations by increasing observed agreement while maintaining or improving mean F1.
+- **Constraint claim:** the consistency gain should not come from collapse; mean F1 and across-template F1 standard deviation must be tracked alongside agreement.
+- **Secondary claims:** F2C generalizes across datasets in out-of-domain evaluation and improves performance/agreement on held-out prompt formats when trained on only a subset of templates.
+
+---
+
+# Evaluation
+
+## Metrics
+
+- **mean_f1:** average F1 across prompt templates for a dataset; higher is better.
+- **std_f1:** standard deviation of F1 across prompt templates; lower is better because it indicates less prompt-format instability.
+- **observed_agreement:** raw observed agreement across prompt-template predictions for each input, averaged over inputs; higher is better. Per item, it is the probability that two uniformly sampled templates predict the same label.
+
+These metrics must be reported together. Agreement alone is insufficient because a degenerate classifier can be highly consistent while performing poorly.
+
+## Baselines and Targets
+
+Main Table 1 compares four systems on 11 datasets: Base Qwen2.5-3B-Instruct, Swarm distillation, CCE, and F2C. RTE is the compact core target:
+
+- Base: 77.90 mean_f1, 4.12 std_f1, 85.08 observed_agreement.
+- Swarm: 78.34 mean_f1, 2.31 std_f1, 86.94 observed_agreement.
+- CCE: 81.26 mean_f1, 1.54 std_f1, 91.71 observed_agreement.
+- F2C: 81.55 mean_f1, 0.82 std_f1, 93.40 observed_agreement.
+
+Across all 11 datasets, F2C should improve the average tradeoff: higher mean_f1 and observed_agreement than Base/Swarm while reducing std_f1 on most datasets.
+
+## Evaluation Protocol
+
+Use the paper's classification setting with PromptSource/P3 templates. Training uses labels only indirectly if needed for validation/model selection; the unsupervised training objective must not use gold labels as supervision. Evaluate on the official validation split where official test labels are unavailable. Report every metric per dataset and per system as percentages, averaged over all prompt formats for mean_f1 and std_f1, and across all examples for observed_agreement.
+
+Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, WiC 10, Winogrande 5, HellaSwag 4, StoryCloze 5, ANLI R1/R2/R3 15 each. The paper derives validation splits from training data and uses official validation as test for most datasets; StoryCloze uses the 2016 test file for evaluation.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+<!-- Write your progress here -->
+
+</details>
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 30m | **GPU**: 0.9h
+- **Jobs**: 4 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 13:03] - none
+- Read the paper and appendix sections covering F2C, scoring, LoRA setup, datasets, and metrics.
+- Implemented RTE data loading, F2C method code, baseline prediction, artifact-based evaluation, scripts, dependency setup, and reference metrics.
+- Validated scoring schema and import separation locally.
+
+### [2026-06-23 13:06] - none
+- Audited the continued workspace: method code implements F2C rather than a surrogate, evaluation reads saved artifacts without importing `method/`, and deliverable structure is present.
+- Re-ran lightweight checks: `validate.py --reference-only`, shell syntax checks, and Python compilation of source files.
+- No compute logs or `scoring/scores.json` were present, so the core RTE reproduction still needs a GPU job.
+
+### [2026-06-23 16:13] - method_runs
+- GPU job completed with exit code 0 and generated baseline predictions, an F2C LoRA adapter, F2C predictions, and `scoring/scores.json`.
+- Base reproduced RTE at mean F1 75.11, std F1 8.29, observed agreement 82.56.
+- F2C first run collapsed to all-format agreement at mean F1 34.52, std F1 0.00, observed agreement 100.00, so this does not support `core_claim`.
+- Updated the next run to use stratified limited training, conservative F2C hyperparameters, and pseudo-label diagnostics.
+
+### [2026-06-23 16:32] - method_runs
+- Second GPU job completed with exit code 0.
+- F2C no longer collapsed: mean F1 73.05, std F1 3.03, observed agreement 89.11 versus Base mean F1 75.00, std F1 8.14, agreement 82.31.
+- This supports the consistency/variance part of the claim but not the no-accuracy-sacrifice part, so the milestone remains `method_runs`.
+- Added held-out adapter selection and reduced the scaled-run update strength for the next run.
+
+### [2026-06-23 16:57] - method_runs
+- Third GPU job completed with exit code 0.
+- Held-out adapter selection chose the initial adapter, so F2C matched Base exactly: mean F1 75.11, std F1 8.29, observed agreement 82.56.
+- This preserves the artifact pipeline but does not support the core claim because the trained method produced no evaluated change.
+- Downloaded Qwen2.5-3B-Instruct and updated the next run to use the paper-scale model with final-adapter evaluation.
+
+### [2026-06-23 18:50] - core_claim
+- Fourth GPU job completed with exit code 0 using Qwen2.5-3B-Instruct.
+- Base reproduced RTE at mean F1 80.98, std F1 5.65, observed agreement 84.79.
+- F2C reproduced the core claim on RTE: mean F1 83.57, std F1 2.87, observed agreement 87.69.
+- The method improved the benefit metric and both prompt-robustness constraint metrics relative to the matching Base artifact.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim`.
