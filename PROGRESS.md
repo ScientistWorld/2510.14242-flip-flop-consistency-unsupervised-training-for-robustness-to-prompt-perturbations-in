@@ -11,6 +11,7 @@
 - First compute job completed end-to-end, produced checkpoints and prediction artifacts, and validated `scoring/scores.json`.
 - Downloaded Qwen2.5-3B-Instruct into `data/downloads/` and updated the runnable scripts to use the paper-scale model for the next core run.
 - Paper-scale Qwen2.5-3B-Instruct run reproduced the RTE core claim: F2C improves mean F1, lowers across-format F1 variance, and increases observed agreement relative to the matching Base artifact.
+- CCE-only ablation run completed on the same RTE setup, producing an additional saved artifact and scored result for a paper-reported proposed variant.
 
 ## Results
 
@@ -20,11 +21,13 @@
   - F2C second run: mean F1 73.05, std F1 3.03, observed agreement 89.11, compared with its rerun Base at mean F1 75.00, std F1 8.14, agreement 82.31.
   - F2C third run with held-out adapter selection: mean F1 75.11, std F1 8.29, observed agreement 82.56, identical to Base because the selector chose the initial adapter.
   - Paper-scale fourth run: Base mean F1 80.98, std F1 5.65, observed agreement 84.79; F2C mean F1 83.57, std F1 2.87, observed agreement 87.69.
+  - Paper-scale CCE ablation: mean F1 83.74, std F1 2.83, observed agreement 87.37.
 - The fourth run reaches `core_claim`: F2C improves mean F1 by 2.59 points, reduces std F1 by 2.77 points, and improves observed agreement by 2.90 points versus the matching Base artifact.
+- The CCE run extends coverage to `core_claim_plus`: another Table 1 proposed-method variant improves over Base on the same benefit and constraint metrics.
 
 ## Remaining
 
-- Higher milestones would require additional datasets from the paper, held-out prompt-format experiments, or cross-dataset transfer.
+- Higher milestones would require additional datasets from the paper, held-out prompt-format experiments, cross-dataset transfer, or additional baselines such as Swarm.
 
 ## Issues
 
@@ -39,3 +42,4 @@
 - **Experiment coverage:** the paper evaluates 11 datasets. The current core target is RTE first; additional datasets remain future expansion after the core run is validated.
 - **Scaled-run hyperparameters:** after the first scaled run collapsed, later runs lower learning rate and loss weights while preserving the same F2C computation. This is a stability adjustment for the smaller 1.5B model and limited-step reproduction, not a replacement of the method.
 - **Checkpoint selection:** a held-out selector carved from the official training set selected the initial adapter on the 1.5B run. The final 3B run evaluates the trained final adapter to test the method's effect directly; no official validation labels are used for training or selection.
+- **Ablation coverage:** CCE is reproduced as a local ablation using the same trainer with flip-flop alignment disabled. Swarm and the remaining paper datasets are not implemented in this workspace.
