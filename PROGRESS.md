@@ -14,6 +14,9 @@
 - Paper-scale Qwen2.5-3B-Instruct run reproduced the RTE core claim: F2C improves mean F1, lowers across-format F1 variance, and increases observed agreement relative to the matching Base artifact.
 - CCE-only ablation run completed on the same RTE setup, producing an additional saved artifact and scored result for a paper-reported proposed variant.
 - Updated the runnable defaults to the official public RTE settings where available: seed 42, learning rate 1e-5, LoRA rank 16/alpha 32/dropout 0.05, CCE weight 0.4 for F2C, tau 1.4, top-k 3, flip weight range 0.05-0.35, temperature 2.2, beta JSD 0.35, and CCE-only weight 0.1.
+- Continuation audit on 2026-06-23 corrected the milestone bookkeeping: CCE is a useful ablation artifact for the same RTE target, but it does not by itself constitute a separate setting for `core_claim_plus`.
+- Replaced the local hand-written RTE prompts with the verified upstream PromptSource/P3 SuperGLUE RTE templates and template-specific answer verbalizers vendored into `data/rte_data.py`.
+- Corrected checkpoint selection to follow the paper's validation mean-F1 rule rather than a composite of evaluation benefit and constraint metrics.
 
 ## Results
 
@@ -25,11 +28,12 @@
   - Paper-scale fourth run: Base mean F1 80.98, std F1 5.65, observed agreement 84.79; F2C mean F1 83.57, std F1 2.87, observed agreement 87.69.
   - Paper-scale CCE ablation: mean F1 83.74, std F1 2.83, observed agreement 87.37.
 - The fourth run reaches `core_claim`: F2C improves mean F1 by 2.59 points, reduces std F1 by 2.77 points, and improves observed agreement by 2.90 points versus the matching Base artifact.
-- The CCE run extends coverage to `core_claim_plus`: another Table 1 proposed-method variant improves over Base on the same benefit and constraint metrics.
+- The CCE run adds ablation coverage within the same RTE target: another Table 1 proposed-method variant improves over Base on the same benefit and constraint metrics.
 
 ## Remaining
 
 - Higher milestones would require additional datasets from the paper, held-out prompt-format experiments, cross-dataset transfer, or additional baselines such as Swarm.
+- The next submitted run regenerates Base, CCE, and F2C artifacts from scratch after audit fixes, using PromptSource RTE templates, self-contained scripts, public RTE hyperparameters, and paper-style mean-F1 checkpoint selection.
 
 ## Issues
 
@@ -40,9 +44,9 @@
 ## Deviations from Paper
 
 - **Model scale:** the first three exploratory RTE runs used Qwen2.5-1.5B-Instruct because it was already available locally. The final core run uses the paper's Qwen2.5-3B-Instruct scale after downloading the public checkpoint into `data/downloads/`.
-- **Prompt templates:** the paper uses PromptSource/P3 templates. This reproduction implements ten fixed RTE templates directly in `data/rte_data.py` to keep compute-node evaluation offline and portable.
+- **Prompt templates:** resolved. The reproduction now vendors the upstream PromptSource/P3 SuperGLUE RTE templates directly in `data/rte_data.py` to keep compute-node evaluation offline and portable.
 - **Experiment coverage:** the paper evaluates 11 datasets. The current core target is RTE first; additional datasets remain future expansion after the core run is validated.
 - **Scaled-run hyperparameters:** after the first scaled run collapsed, later runs lower learning rate and loss weights while preserving the same F2C computation. This is a stability adjustment for the smaller 1.5B model and limited-step reproduction, not a replacement of the method.
 - **Training loop scale:** the local lightweight trainer processes one example at a time and treats `max_steps` as processed examples rather than Hugging Face optimizer-update steps. The submitted rerun keeps this bounded for the 10 GPU-hour budget while preserving the paper's scoring, consensus, CCE, and F2C loss computations.
-- **Checkpoint selection:** a held-out selector carved from the official training set selected the initial adapter on the 1.5B run. The final 3B run evaluates the trained final adapter to test the method's effect directly; no official validation labels are used for training or selection.
+- **Checkpoint selection:** exploratory 1.5B runs used a composite selector and one run selected the initial adapter. The current code follows the paper-style validation mean-F1 selection rule on a held-out slice of the training set; no official validation labels are used for training or selection.
 - **Ablation coverage:** CCE is reproduced as a local ablation using the same trainer with flip-flop alignment disabled. Swarm and the remaining paper datasets are not implemented in this workspace.

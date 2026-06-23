@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Rerun RTE core benchmark self-contained: regenerate Base, CCE, and F2C artifacts with Qwen2.5-3B-Instruct and public RTE F2C hyperparameters, then validate scores."
+notes: "Post-audit paper-aligned RTE rerun: regenerate Base, CCE, and F2C artifacts with Qwen2.5-3B-Instruct, vendored PromptSource RTE templates, public RTE hyperparameters, and mean-F1 checkpoint selection; then validate scores."

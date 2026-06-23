@@ -10,7 +10,7 @@ Use only the RTE data distributed by SuperGLUE through `scripts/download.sh`. Do
 
 ## Evaluation
 
-Predictions must be produced for the same ten RTE prompt formats implemented in `data/rte_data.py`. Evaluation must use `scripts/evaluate.sh`, which reads saved prediction artifacts and computes `mean_f1`, `std_f1`, and `observed_agreement`.
+Predictions must be produced for the same ten PromptSource/P3 RTE prompt formats vendored in `data/rte_data.py`, including each template's original answer verbalizers. Evaluation must use `scripts/evaluate.sh`, which reads saved prediction artifacts and computes `mean_f1`, `std_f1`, and `observed_agreement`.
 
 ## Compliance Checklist
 

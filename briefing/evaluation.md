@@ -21,6 +21,6 @@ Across all 11 datasets, F2C should improve the average tradeoff: higher mean_f1 
 
 ## Evaluation Protocol
 
-Use the paper's classification setting with PromptSource/P3 templates. Training uses labels only indirectly if needed for validation/model selection; the unsupervised training objective must not use gold labels as supervision. Evaluate on the official validation split where official test labels are unavailable. Report every metric per dataset and per system as percentages, averaged over all prompt formats for mean_f1 and std_f1, and across all examples for observed_agreement.
+Use the paper's classification setting with PromptSource/P3 templates. This workspace vendors the upstream PromptSource SuperGLUE/RTE templates into `data/rte_data.py` so compute-node runs are offline and reproducible while preserving the prompt perturbation set. Training uses labels only indirectly if needed for validation/model selection; the unsupervised training objective must not use gold labels as supervision. Evaluate on the official validation split where official test labels are unavailable. Report every metric per dataset and per system as percentages, averaged over all prompt formats for mean_f1 and std_f1, and across all examples for observed_agreement.
 
 Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, WiC 10, Winogrande 5, HellaSwag 4, StoryCloze 5, ANLI R1/R2/R3 15 each. The paper derives validation splits from training data and uses official validation as test for most datasets; StoryCloze uses the 2016 test file for evaluation.

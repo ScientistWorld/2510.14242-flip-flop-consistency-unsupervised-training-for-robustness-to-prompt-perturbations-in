@@ -13,7 +13,7 @@ from torch.optim import AdamW
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from data.rte_data import LABELS, load_rte_examples, render_rte_template, split_train_validation
+from data.rte_data import LABELS, answer_for_label, load_rte_examples, render_rte_template, split_train_validation
 from method.f2c import F2CHyperParams, choose_consensus_sets, f2c_divergence_loss
 
 
@@ -44,8 +44,8 @@ def score_labels_no_grad(model, tokenizer, example, num_formats: int, device: to
     with torch.no_grad():
         for v in range(num_formats):
             prompt = render_rte_template(example, v)
-            for c, label in enumerate(LABELS):
-                scores[v, c] = _mean_answer_ll(model, tokenizer, prompt, label, device)
+            for c in range(len(LABELS)):
+                scores[v, c] = _mean_answer_ll(model, tokenizer, prompt, answer_for_label(v, c), device)
     model.train()
     return scores
 
@@ -53,9 +53,9 @@ def score_labels_no_grad(model, tokenizer, example, num_formats: int, device: to
 def consensus_answer_forward(model, tokenizer, example, consensus: int, num_formats: int, device: torch.device):
     nlls = []
     log_probs_by_variation = []
-    answer = LABELS[consensus]
     for v in range(num_formats):
         prompt = render_rte_template(example, v)
+        answer = answer_for_label(v, consensus)
         input_ids, answer_positions, answer_len = _encode_pair(tokenizer, prompt, answer, device)
         out = model(input_ids=input_ids)
         logits = out.logits[0, answer_positions - 1, :].float()
@@ -152,8 +152,6 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=2.2)
     parser.add_argument("--selection-limit", type=int, default=128)
     parser.add_argument("--select-every-updates", type=int, default=4)
-    parser.add_argument("--selection-std-penalty", type=float, default=0.2)
-    parser.add_argument("--selection-agreement-weight", type=float, default=0.05)
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -219,11 +217,9 @@ def main() -> None:
     }
 
     def selection_score(metrics: dict[str, float]) -> float:
-        return (
-            metrics["mean_f1"]
-            - args.selection_std_penalty * metrics["std_f1"]
-            + args.selection_agreement_weight * metrics["observed_agreement"]
-        )
+        # The paper selects checkpoints by validation mean F1; agreement and
+        # prompt-variance are evaluation constraints, not selection criteria.
+        return metrics["mean_f1"]
 
     best_state = None
     best_score = float("-inf")
@@ -267,7 +263,7 @@ def main() -> None:
             (loss / args.grad_accum).backward()
             stats["consensus"] += 1
             stats["loss_sum"] += float(loss.detach().cpu().item())
-            if stats["seen"] % args.grad_accum == 0:
+            if stats["consensus"] % args.grad_accum == 0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
                 optimizer.zero_grad(set_to_none=True)
@@ -279,7 +275,7 @@ def main() -> None:
             progress.update(1)
         if global_step >= args.max_steps:
             break
-    if stats["seen"] % args.grad_accum != 0:
+    if stats["consensus"] > 0 and stats["consensus"] % args.grad_accum != 0:
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
         stats["updates"] += 1

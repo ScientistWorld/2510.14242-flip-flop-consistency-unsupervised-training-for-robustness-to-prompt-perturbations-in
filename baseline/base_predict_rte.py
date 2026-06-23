@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from data.rte_data import LABELS, load_rte_examples, render_rte_template
+from data.rte_data import LABELS, answer_for_label, load_rte_examples, render_rte_template
 
 
 def mean_answer_ll(model, tokenizer, prompt: str, answer: str, device: torch.device) -> float:
@@ -56,7 +56,7 @@ def main() -> None:
             scores = []
             for v in range(args.formats):
                 prompt = render_rte_template(ex, v)
-                label_scores = [mean_answer_ll(model, tokenizer, prompt, label, device) for label in LABELS]
+                label_scores = [mean_answer_ll(model, tokenizer, prompt, answer_for_label(v, c), device) for c in range(len(LABELS))]
                 preds.append(max(range(len(label_scores)), key=lambda c: label_scores[c]))
                 scores.append(label_scores)
             f.write(

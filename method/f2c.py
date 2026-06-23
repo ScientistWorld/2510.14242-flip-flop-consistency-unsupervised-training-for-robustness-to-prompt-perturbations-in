@@ -10,13 +10,14 @@ import torch.nn.functional as F
 
 @dataclass
 class F2CHyperParams:
-    cce_weight: float = 1.0
-    beta_jsd: float = 0.1
-    tau_unanimous: float = 0.5
+    # Defaults match the public RTE configuration from the paper's code release.
+    cce_weight: float = 0.4
+    beta_jsd: float = 0.35
+    tau_unanimous: float = 1.4
     k_max: int = 3
     f_min: float = 0.05
-    f_max: float = 0.5
-    temperature: float = 1.0
+    f_max: float = 0.35
+    temperature: float = 2.2
 
 
 def choose_consensus_sets(

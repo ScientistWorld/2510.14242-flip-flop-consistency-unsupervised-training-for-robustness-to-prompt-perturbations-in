@@ -1,8 +1,9 @@
-"""RTE data loading and prompt-variation rendering.
+"""RTE data loading and PromptSource/P3 prompt rendering.
 
-The paper evaluates PromptSource/P3-style semantically equivalent templates.
-For portability this reproduction keeps a fixed set of ten RTE templates in
-source control instead of depending on PromptSource at runtime.
+The paper evaluates PromptSource/P3 semantically equivalent templates. The ten
+RTE templates are vendored here from:
+https://raw.githubusercontent.com/bigscience-workshop/promptsource/main/promptsource/templates/super_glue/rte/templates.yaml
+This keeps compute-node runs offline without changing the perturbation set.
 """
 
 from __future__ import annotations
@@ -15,7 +16,49 @@ from pathlib import Path
 from datasets import load_dataset
 
 
-LABELS = ["yes", "no"]
+LABELS = ["Yes", "No"]
+RTE_TEMPLATES: list[tuple[str, tuple[str, str]]] = [
+    (
+        '{premise} Using only the above description and what you know about the world, is "{hypothesis}" definitely correct? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        'Given {premise} Is it guaranteed true that "{hypothesis}"? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        'Suppose {premise} Can we infer that "{hypothesis}"? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        "{premise}\n\nQuestion: {hypothesis} True or False?",
+        ("True", "False"),
+    ),
+    (
+        '{premise} \n\nQuestion: Does this imply that "{hypothesis}"? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        'Given {premise} Should we assume that "{hypothesis}" is true? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        "Given that {premise} Does it follow that {hypothesis} Yes or no?",
+        ("Yes", "No"),
+    ),
+    (
+        '{premise} Based on the previous passage, is it true that "{hypothesis}"? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        '{premise} Are we justified in saying that "{hypothesis}"? Yes or no?',
+        ("Yes", "No"),
+    ),
+    (
+        'Given that {premise} Therefore, it must be true that "{hypothesis}"? Yes or no?',
+        ("Yes", "No"),
+    ),
+]
 
 
 @dataclass(frozen=True)
@@ -33,19 +76,12 @@ def _clean(text: str) -> str:
 def render_rte_template(example: RTEExample, template_id: int) -> str:
     premise = _clean(example.premise)
     hypothesis = _clean(example.hypothesis)
-    templates = [
-        f"Premise: {premise}\nHypothesis: {hypothesis}\nQuestion: Does the premise entail the hypothesis? Answer yes or no.\nAnswer:",
-        f"{premise}\n\nBased on the passage above, is the following statement true?\n{hypothesis}\nAnswer yes or no:",
-        f"Suppose that: {premise}\nCan we infer that \"{hypothesis}\"? Reply yes or no.\nAnswer:",
-        f"Passage: {premise}\nClaim: {hypothesis}\nIs the claim entailed by the passage? yes/no\nAnswer:",
-        f"Read the text and decide whether the hypothesis follows.\nText: {premise}\nHypothesis: {hypothesis}\nAnswer:",
-        f"Given the sentence \"{premise}\", would it be correct to say \"{hypothesis}\"?\nAnswer yes or no:",
-        f"Text: {premise}\nQuestion: Is \"{hypothesis}\" definitely true from the text?\nAnswer:",
-        f"Determine textual entailment.\nPremise - {premise}\nHypothesis - {hypothesis}\nLabel (yes or no):",
-        f"Can the hypothesis be concluded from the premise?\nPremise: {premise}\nHypothesis: {hypothesis}\nAnswer:",
-        f"Premise:\n{premise}\n\nHypothesis:\n{hypothesis}\n\nEntailment? Choose yes or no.\nAnswer:",
-    ]
-    return templates[template_id]
+    template, _answers = RTE_TEMPLATES[template_id]
+    return template.format(premise=premise, hypothesis=hypothesis)
+
+
+def answer_for_label(template_id: int, label: int) -> str:
+    return RTE_TEMPLATES[template_id][1][label]
 
 
 def load_rte_examples(
