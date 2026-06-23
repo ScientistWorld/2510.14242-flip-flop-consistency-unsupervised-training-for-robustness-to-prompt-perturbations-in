@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: pending
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Reproduced the RTE core claim with Qwen2.5-3B-Instruct: F2C improves mean F1, reduces std F1, and increases observed agreement versus Base."
+milestone: method_runs
+notes: ""
