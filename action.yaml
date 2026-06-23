@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "First run completed but F2C collapsed; rerun RTE core with stratified limited training, conservative F2C hyperparameters, and pseudo-label diagnostics."
+notes: "Second run improved agreement/variance but F1 still trails Base; rerun with weaker updates and held-out adapter selection."

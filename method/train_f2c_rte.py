@@ -68,6 +68,60 @@ def consensus_answer_forward(model, tokenizer, example, consensus: int, num_form
     return torch.stack(nlls).mean(), torch.stack(log_probs_by_variation)
 
 
+def _macro_f1(gold: list[int], preds: list[int], num_labels: int) -> float:
+    scores = []
+    for label in range(num_labels):
+        tp = sum(1 for y, p in zip(gold, preds) if y == label and p == label)
+        fp = sum(1 for y, p in zip(gold, preds) if y != label and p == label)
+        fn = sum(1 for y, p in zip(gold, preds) if y == label and p != label)
+        denom = 2 * tp + fp + fn
+        scores.append(0.0 if denom == 0 else (2 * tp) / denom)
+    return 100.0 * sum(scores) / max(1, len(scores))
+
+
+def _observed_agreement(predictions: list[list[int]], num_labels: int) -> float:
+    values = []
+    for row in predictions:
+        v = len(row)
+        if v < 2:
+            continue
+        agree = 0
+        for label in range(num_labels):
+            count = sum(1 for pred in row if pred == label)
+            agree += count * (count - 1)
+        values.append(agree / (v * (v - 1)))
+    return 100.0 * sum(values) / max(1, len(values))
+
+
+def _selection_metrics(model, tokenizer, examples, num_formats: int, device: torch.device) -> dict[str, float]:
+    by_format: list[list[int]] = [[] for _ in range(num_formats)]
+    all_predictions: list[list[int]] = []
+    gold = []
+    for example in examples:
+        scores = score_labels_no_grad(model, tokenizer, example, num_formats, device)
+        preds = [int(x) for x in scores.argmax(dim=-1).detach().cpu().tolist()]
+        all_predictions.append(preds)
+        gold.append(example.label)
+        for fmt, pred in enumerate(preds):
+            by_format[fmt].append(pred)
+    f1s = [_macro_f1(gold, preds, len(LABELS)) for preds in by_format]
+    mean_f1 = sum(f1s) / max(1, len(f1s))
+    variance = sum((x - mean_f1) ** 2 for x in f1s) / max(1, len(f1s))
+    return {
+        "mean_f1": mean_f1,
+        "std_f1": math.sqrt(variance),
+        "observed_agreement": _observed_agreement(all_predictions, len(LABELS)),
+    }
+
+
+def _adapter_state_dict(model) -> dict[str, torch.Tensor]:
+    return {
+        key: value.detach().cpu().clone()
+        for key, value in model.state_dict().items()
+        if "lora_" in key
+    }
+
+
 def save_config(path: Path, args: argparse.Namespace, hp: F2CHyperParams) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = vars(args).copy()
@@ -96,6 +150,10 @@ def main() -> None:
     parser.add_argument("--f-min", type=float, default=0.05)
     parser.add_argument("--f-max", type=float, default=0.5)
     parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--selection-limit", type=int, default=128)
+    parser.add_argument("--select-every-updates", type=int, default=4)
+    parser.add_argument("--selection-std-penalty", type=float, default=0.2)
+    parser.add_argument("--selection-agreement-weight", type=float, default=0.05)
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -125,9 +183,10 @@ def main() -> None:
     model.print_trainable_parameters()
 
     all_train = load_rte_examples("train", cache_dir=args.cache_dir)
-    train_examples, _ = split_train_validation(
+    train_examples, val_examples = split_train_validation(
         all_train, val_size=args.val_size, train_limit=args.train_limit, seed=args.seed
     )
+    selection_examples = val_examples[: max(0, args.selection_limit)]
     hp = F2CHyperParams(
         cce_weight=args.cce_weight,
         beta_jsd=args.beta_jsd,
@@ -155,7 +214,34 @@ def main() -> None:
         "skipped_no_consensus": 0,
         "unanimous_consensus": 0,
         "flip_weight_sum": 0.0,
+        "selection_history": [],
+        "best_selection": None,
     }
+
+    def selection_score(metrics: dict[str, float]) -> float:
+        return (
+            metrics["mean_f1"]
+            - args.selection_std_penalty * metrics["std_f1"]
+            + args.selection_agreement_weight * metrics["observed_agreement"]
+        )
+
+    best_state = _adapter_state_dict(model)
+    best_score = float("-inf")
+
+    def maybe_update_best(stage: str) -> None:
+        nonlocal best_state, best_score
+        if not selection_examples:
+            return
+        metrics = _selection_metrics(model, tokenizer, selection_examples, args.formats, device)
+        score = selection_score(metrics)
+        record = {"stage": stage, "score": score, **metrics}
+        stats["selection_history"].append(record)
+        if score > best_score:
+            best_score = score
+            best_state = _adapter_state_dict(model)
+            stats["best_selection"] = record
+
+    maybe_update_best("initial")
     for _epoch in range(args.epochs):
         for example in train_examples:
             if global_step >= args.max_steps:
@@ -186,6 +272,8 @@ def main() -> None:
                 optimizer.step()
                 optimizer.zero_grad(set_to_none=True)
                 stats["updates"] += 1
+                if args.select_every_updates > 0 and stats["updates"] % args.select_every_updates == 0:
+                    maybe_update_best(f"update_{stats['updates']}")
             global_step += 1
             progress.set_postfix(loss=f"{stats['loss_sum']/max(1, stats['consensus']):.4f}", cons=stats["consensus"])
             progress.update(1)
@@ -195,8 +283,14 @@ def main() -> None:
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
         stats["updates"] += 1
+        if args.select_every_updates > 0:
+            maybe_update_best(f"update_{stats['updates']}")
     progress.close()
 
+    maybe_update_best("final")
+    if best_state:
+        missing, unexpected = model.load_state_dict(best_state, strict=False)
+        stats["best_state_load"] = {"missing": len(missing), "unexpected": len(unexpected)}
     model.save_pretrained(out_dir)
     tokenizer.save_pretrained(out_dir)
     (out_dir / "train_stats.json").write_text(json.dumps(stats, indent=2) + "\n")

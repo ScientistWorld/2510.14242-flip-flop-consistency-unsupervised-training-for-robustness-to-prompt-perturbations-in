@@ -20,4 +20,10 @@
 - F2C first run collapsed to all-format agreement at mean F1 34.52, std F1 0.00, observed agreement 100.00, so this does not support `core_claim`.
 - Updated the next run to use stratified limited training, conservative F2C hyperparameters, and pseudo-label diagnostics.
 
+### [2026-06-23 16:32] - method_runs
+- Second GPU job completed with exit code 0.
+- F2C no longer collapsed: mean F1 73.05, std F1 3.03, observed agreement 89.11 versus Base mean F1 75.00, std F1 8.14, agreement 82.31.
+- This supports the consistency/variance part of the claim but not the no-accuracy-sacrifice part, so the milestone remains `method_runs`.
+- Added held-out adapter selection and reduced the scaled-run update strength for the next run.
+
 ## Stop Justification

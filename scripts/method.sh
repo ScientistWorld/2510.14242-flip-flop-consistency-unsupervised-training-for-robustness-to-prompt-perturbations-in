@@ -17,6 +17,8 @@ LR="${F2C_LR:-2e-4}"
 CCE_WEIGHT="${F2C_CCE_WEIGHT:-1.0}"
 BETA_JSD="${F2C_BETA_JSD:-0.1}"
 F_MAX="${F2C_F_MAX:-0.5}"
+SELECTION_LIMIT="${F2C_SELECTION_LIMIT:-128}"
+SELECT_EVERY_UPDATES="${F2C_SELECT_EVERY_UPDATES:-4}"
 
 python -m method.train_f2c_rte \
   --output checkpoints/f2c_rte \
@@ -26,6 +28,8 @@ python -m method.train_f2c_rte \
   --cce-weight "$CCE_WEIGHT" \
   --beta-jsd "$BETA_JSD" \
   --f-max "$F_MAX" \
+  --selection-limit "$SELECTION_LIMIT" \
+  --select-every-updates "$SELECT_EVERY_UPDATES" \
   --bf16
 
 ARGS=(
