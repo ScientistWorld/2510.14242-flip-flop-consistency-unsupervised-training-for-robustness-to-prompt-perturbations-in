@@ -31,4 +31,4 @@
 - F2C improves all three target metrics over the matching Base artifact, satisfying the core prompt-robustness claim with both benefit and constraint metrics.
 
 ## Stop Justification
-- Stopping at `core_claim`. The core RTE claim is reproduced with the paper's actual F2C computation and reusable evaluation artifacts. Higher milestones would require additional paper datasets or held-out-format references not currently encoded with exact paper numbers.
+- Completed at milestone `core_claim`.
