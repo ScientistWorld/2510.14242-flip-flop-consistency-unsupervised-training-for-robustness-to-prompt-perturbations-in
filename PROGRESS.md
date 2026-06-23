@@ -7,6 +7,7 @@
 - Implemented the paper's F2C computation: strict-majority pseudo-labeling, CCE over consensus answers, confidence-based CC/NC split, JSD within the confident consensus set, and KL alignment from remaining formats to the confident mixture.
 - Implemented base-model and F2C prediction artifact generation plus method-agnostic evaluation over saved artifacts.
 - Verified `scripts/download.sh` uses reachable Hugging Face URLs for SuperGLUE RTE and Qwen2.5-1.5B-Instruct.
+- Continuation audit on 2026-06-23 found the implementation identifiable as the paper's actual F2C algorithm, evaluation independent from `method/`, and no generated `scoring/scores.json` or compute logs yet.
 
 ## Results
 
@@ -21,6 +22,7 @@ No compute-node results yet. The first submitted job will train a scaled F2C LoR
 ## Issues
 
 - The paper used Qwen2.5-3B-Instruct. This workspace currently has Qwen2.5-1.5B-Instruct cached, so the first reproduction uses the same method at smaller model scale to fit available resources.
+- No completed compute-node job artifacts were present at continuation time, so the RTE core reproduction is being resubmitted.
 
 ## Deviations from Paper
 
