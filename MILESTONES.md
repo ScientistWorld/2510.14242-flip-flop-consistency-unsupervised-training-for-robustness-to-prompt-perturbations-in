@@ -1,8 +1,17 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
+### [2026-06-23 00:00] - method_runs
+- Implemented the paper's F2C algorithm for RTE prompt perturbations.
+- Verified the method runs end-to-end and writes prediction artifacts.
+
+### [2026-06-23 00:00] - core_claim
+- Ran Qwen2.5-3B-Instruct with LoRA adaptation on SuperGLUE RTE using ten semantically equivalent prompt formats.
+- F2C improved mean F1 from 80.98 to 83.57, improved observed agreement from 84.79 to 87.69, and reduced across-format F1 standard deviation from 5.65 to 2.87 relative to the matching base model artifact.
+- `python validate.py --compare` passes, including scoring structure and eval/method separation checks.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
