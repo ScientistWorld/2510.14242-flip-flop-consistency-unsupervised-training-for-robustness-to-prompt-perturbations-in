@@ -8,10 +8,12 @@
 - Implemented base-model and F2C prediction artifact generation plus method-agnostic evaluation over saved artifacts.
 - Verified `scripts/download.sh` uses reachable Hugging Face URLs for SuperGLUE RTE and Qwen2.5-3B-Instruct.
 - Continuation audit on 2026-06-23 found the implementation identifiable as the paper's actual F2C algorithm and evaluation independent from `method/`.
+- Found the official code release at `https://github.com/ParsaHejabi/Flip-Flop-Consistency-Unsupervised-Training-for-Robustness-to-Prompt-Perturbations-in-LLMs` and checked its public RTE configuration.
 - First compute job completed end-to-end, produced checkpoints and prediction artifacts, and validated `scoring/scores.json`.
 - Downloaded Qwen2.5-3B-Instruct into `data/downloads/` and updated the runnable scripts to use the paper-scale model for the next core run.
 - Paper-scale Qwen2.5-3B-Instruct run reproduced the RTE core claim: F2C improves mean F1, lowers across-format F1 variance, and increases observed agreement relative to the matching Base artifact.
 - CCE-only ablation run completed on the same RTE setup, producing an additional saved artifact and scored result for a paper-reported proposed variant.
+- Updated the runnable defaults to the official public RTE settings where available: seed 42, learning rate 1e-5, LoRA rank 16/alpha 32/dropout 0.05, CCE weight 0.4 for F2C, tau 1.4, top-k 3, flip weight range 0.05-0.35, temperature 2.2, beta JSD 0.35, and CCE-only weight 0.1.
 
 ## Results
 
@@ -41,5 +43,6 @@
 - **Prompt templates:** the paper uses PromptSource/P3 templates. This reproduction implements ten fixed RTE templates directly in `data/rte_data.py` to keep compute-node evaluation offline and portable.
 - **Experiment coverage:** the paper evaluates 11 datasets. The current core target is RTE first; additional datasets remain future expansion after the core run is validated.
 - **Scaled-run hyperparameters:** after the first scaled run collapsed, later runs lower learning rate and loss weights while preserving the same F2C computation. This is a stability adjustment for the smaller 1.5B model and limited-step reproduction, not a replacement of the method.
+- **Training loop scale:** the local lightweight trainer processes one example at a time and treats `max_steps` as processed examples rather than Hugging Face optimizer-update steps. The submitted rerun keeps this bounded for the 10 GPU-hour budget while preserving the paper's scoring, consensus, CCE, and F2C loss computations.
 - **Checkpoint selection:** a held-out selector carved from the official training set selected the initial adapter on the 1.5B run. The final 3B run evaluates the trained final adapter to test the method's effect directly; no official validation labels are used for training or selection.
 - **Ablation coverage:** CCE is reproduced as a local ablation using the same trainer with flip-flop alignment disabled. Swarm and the remaining paper datasets are not implemented in this workspace.

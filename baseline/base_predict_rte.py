@@ -1,32 +1,77 @@
 from __future__ import annotations
 
 import argparse
-import subprocess
+import json
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+from tqdm import tqdm
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from data.rte_data import LABELS, load_rte_examples, render_rte_template
+
+
+def mean_answer_ll(model, tokenizer, prompt: str, answer: str, device: torch.device) -> float:
+    prompt_ids = tokenizer(prompt, add_special_tokens=False).input_ids
+    answer_ids = tokenizer(" " + answer, add_special_tokens=False).input_ids
+    ids = prompt_ids + answer_ids
+    input_ids = torch.tensor([ids], dtype=torch.long, device=device)
+    positions = torch.arange(len(prompt_ids), len(ids), device=device)
+    with torch.no_grad():
+        logits = model(input_ids=input_ids).logits[0, positions - 1, :].float()
+        log_probs = F.log_softmax(logits, dim=-1)
+        targets = input_ids[0, positions]
+        return float((log_probs.gather(1, targets[:, None]).sum() / max(1, len(answer_ids))).cpu().item())
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-model", default="data/downloads/Qwen2.5-3B-Instruct")
+    parser.add_argument("--cache-dir", default="data/downloads/hf_datasets")
+    parser.add_argument("--split", default="validation")
     parser.add_argument("--output", default="outputs/base_rte/predictions.jsonl")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--formats", type=int, default=10)
     parser.add_argument("--bf16", action="store_true")
     args = parser.parse_args()
-    cmd = [
-        "python",
-        "-m",
-        "method.predict_rte",
-        "--base-model",
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if args.bf16 and torch.cuda.is_available() else torch.float32
+    tokenizer = AutoTokenizer.from_pretrained(args.base_model, local_files_only=True, trust_remote_code=True)
+    model = AutoModelForCausalLM.from_pretrained(
         args.base_model,
-        "--output",
-        args.output,
-        "--method-name",
-        "base",
-    ]
-    if args.limit is not None:
-        cmd += ["--limit", str(args.limit)]
-    if args.bf16:
-        cmd.append("--bf16")
-    subprocess.check_call(cmd)
+        local_files_only=True,
+        torch_dtype=dtype,
+        trust_remote_code=True,
+    ).to(device)
+    model.eval()
+
+    examples = load_rte_examples(args.split, cache_dir=args.cache_dir, limit=args.limit)
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w") as f:
+        for ex in tqdm(examples, desc="predict-base"):
+            preds = []
+            scores = []
+            for v in range(args.formats):
+                prompt = render_rte_template(ex, v)
+                label_scores = [mean_answer_ll(model, tokenizer, prompt, label, device) for label in LABELS]
+                preds.append(max(range(len(label_scores)), key=lambda c: label_scores[c]))
+                scores.append(label_scores)
+            f.write(
+                json.dumps(
+                    {
+                        "idx": ex.idx,
+                        "gold": ex.label,
+                        "predictions": preds,
+                        "label_scores": scores,
+                        "method": "Base",
+                        "dataset": "rte",
+                    }
+                )
+                + "\n"
+            )
 
 
 if __name__ == "__main__":

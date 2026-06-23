@@ -11,8 +11,9 @@ cd /home/user
 TRAIN_LIMIT="${RTE_TRAIN_LIMIT:-512}"
 EVAL_LIMIT="${RTE_EVAL_LIMIT:-}"
 MODEL="${F2C_MODEL:-data/downloads/Qwen2.5-3B-Instruct}"
-MAX_STEPS="${CCE_MAX_STEPS:-${F2C_MAX_STEPS:-160}}"
-LR="${CCE_LR:-${F2C_LR:-2e-4}}"
+MAX_STEPS="${CCE_MAX_STEPS:-${F2C_MAX_STEPS:-150}}"
+LR="${CCE_LR:-${F2C_LR:-1e-5}}"
+CCE_WEIGHT_VALUE="${CCE_WEIGHT:-0.1}"
 SELECTION_LIMIT="${CCE_SELECTION_LIMIT:-${F2C_SELECTION_LIMIT:-0}}"
 SELECT_EVERY_UPDATES="${CCE_SELECT_EVERY_UPDATES:-${F2C_SELECT_EVERY_UPDATES:-0}}"
 
@@ -22,7 +23,7 @@ python -m method.train_f2c_rte \
   --train-limit "$TRAIN_LIMIT" \
   --max-steps "$MAX_STEPS" \
   --lr "$LR" \
-  --cce-weight 1.0 \
+  --cce-weight "$CCE_WEIGHT_VALUE" \
   --beta-jsd 0.0 \
   --f-min 0.0 \
   --f-max 0.0 \
