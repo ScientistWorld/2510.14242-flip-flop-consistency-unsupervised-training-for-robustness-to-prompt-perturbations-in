@@ -89,6 +89,13 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=160)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--bf16", action="store_true")
+    parser.add_argument("--cce-weight", type=float, default=1.0)
+    parser.add_argument("--beta-jsd", type=float, default=0.1)
+    parser.add_argument("--tau-unanimous", type=float, default=0.5)
+    parser.add_argument("--k-max", type=int, default=3)
+    parser.add_argument("--f-min", type=float, default=0.05)
+    parser.add_argument("--f-max", type=float, default=0.5)
+    parser.add_argument("--temperature", type=float, default=1.0)
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -121,7 +128,15 @@ def main() -> None:
     train_examples, _ = split_train_validation(
         all_train, val_size=args.val_size, train_limit=args.train_limit, seed=args.seed
     )
-    hp = F2CHyperParams()
+    hp = F2CHyperParams(
+        cce_weight=args.cce_weight,
+        beta_jsd=args.beta_jsd,
+        tau_unanimous=args.tau_unanimous,
+        k_max=args.k_max,
+        f_min=args.f_min,
+        f_max=args.f_max,
+        temperature=args.temperature,
+    )
     optimizer = AdamW(model.parameters(), lr=args.lr)
     out_dir = Path(args.output)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -130,7 +145,17 @@ def main() -> None:
     global_step = 0
     optimizer.zero_grad(set_to_none=True)
     progress = tqdm(total=min(args.max_steps, args.epochs * len(train_examples)), desc="f2c-rte")
-    stats = {"seen": 0, "consensus": 0, "updates": 0, "loss_sum": 0.0}
+    stats = {
+        "seen": 0,
+        "consensus": 0,
+        "updates": 0,
+        "loss_sum": 0.0,
+        "pseudo_label_counts": {label: 0 for label in LABELS},
+        "gold_label_counts": {label: 0 for label in LABELS},
+        "skipped_no_consensus": 0,
+        "unanimous_consensus": 0,
+        "flip_weight_sum": 0.0,
+    }
     for _epoch in range(args.epochs):
         for example in train_examples:
             if global_step >= args.max_steps:
@@ -139,9 +164,15 @@ def main() -> None:
             consensus, cc, nc, weight = choose_consensus_sets(label_ll, hp)
             stats["seen"] += 1
             if consensus is None:
+                stats["skipped_no_consensus"] += 1
                 progress.update(1)
                 global_step += 1
                 continue
+            stats["pseudo_label_counts"][LABELS[consensus]] += 1
+            stats["gold_label_counts"][LABELS[example.label]] += 1
+            if len(cc) == args.formats and not nc:
+                stats["unanimous_consensus"] += 1
+            stats["flip_weight_sum"] += float(weight)
             cce, consensus_log_probs = consensus_answer_forward(
                 model, tokenizer, example, consensus, args.formats, device
             )

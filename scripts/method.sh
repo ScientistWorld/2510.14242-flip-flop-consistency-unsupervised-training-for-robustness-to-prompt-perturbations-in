@@ -13,11 +13,19 @@ cd /home/user
 TRAIN_LIMIT="${RTE_TRAIN_LIMIT:-512}"
 EVAL_LIMIT="${RTE_EVAL_LIMIT:-}"
 MAX_STEPS="${F2C_MAX_STEPS:-160}"
+LR="${F2C_LR:-2e-4}"
+CCE_WEIGHT="${F2C_CCE_WEIGHT:-1.0}"
+BETA_JSD="${F2C_BETA_JSD:-0.1}"
+F_MAX="${F2C_F_MAX:-0.5}"
 
 python -m method.train_f2c_rte \
   --output checkpoints/f2c_rte \
   --train-limit "$TRAIN_LIMIT" \
   --max-steps "$MAX_STEPS" \
+  --lr "$LR" \
+  --cce-weight "$CCE_WEIGHT" \
+  --beta-jsd "$BETA_JSD" \
+  --f-max "$F_MAX" \
   --bf16
 
 ARGS=(

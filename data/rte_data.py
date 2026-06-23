@@ -96,8 +96,19 @@ def split_train_validation(
         val.extend(label_rows[:n_val])
         train.extend(label_rows[n_val:])
 
+    if train_limit is not None and train_limit < len(train):
+        limited_train: list[RTEExample] = []
+        for label, label_rows in sorted(by_label.items()):
+            n_val = round(val_size * len(label_rows) / max(1, len(rows)))
+            remaining = label_rows[n_val:]
+            n_train = round(train_limit * len(remaining) / max(1, len(train)))
+            limited_train.extend(remaining[:n_train])
+        if len(limited_train) < train_limit:
+            used = {ex.idx for ex in limited_train}
+            leftovers = [ex for ex in train if ex.idx not in used]
+            limited_train.extend(leftovers[: train_limit - len(limited_train)])
+        train = limited_train[:train_limit]
+
     val = sorted(val, key=lambda ex: ex.idx)
     train = sorted(train, key=lambda ex: ex.idx)
-    if train_limit is not None:
-        train = train[:train_limit]
     return train, val

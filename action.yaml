@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "Audit passed locally; run the RTE core reproduction: base predictions, F2C LoRA training on Qwen2.5-1.5B-Instruct, F2C predictions, and scoring/validation."
+milestone: method_runs
+notes: "First run completed but F2C collapsed; rerun RTE core with stratified limited training, conservative F2C hyperparameters, and pseudo-label diagnostics."
