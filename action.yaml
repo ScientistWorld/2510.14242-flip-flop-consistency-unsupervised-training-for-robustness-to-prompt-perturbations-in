@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Run the RTE core experiment with Qwen2.5-3B-Instruct and final-adapter F2C evaluation after 1.5B selector chose the initial adapter."
+milestone: core_claim
+notes: "Reproduced the RTE core claim with Qwen2.5-3B-Instruct: F2C improves mean F1, reduces std F1, and increases observed agreement versus Base."

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -31,5 +31,11 @@
 - Held-out adapter selection chose the initial adapter, so F2C matched Base exactly: mean F1 75.11, std F1 8.29, observed agreement 82.56.
 - This preserves the artifact pipeline but does not support the core claim because the trained method produced no evaluated change.
 - Downloaded Qwen2.5-3B-Instruct and updated the next run to use the paper-scale model with final-adapter evaluation.
+
+### [2026-06-23 18:50] - core_claim
+- Fourth GPU job completed with exit code 0 using Qwen2.5-3B-Instruct.
+- Base reproduced RTE at mean F1 80.98, std F1 5.65, observed agreement 84.79.
+- F2C reproduced the core claim on RTE: mean F1 83.57, std F1 2.87, observed agreement 87.69.
+- The method improved the benefit metric and both prompt-robustness constraint metrics relative to the matching Base artifact.
 
 ## Stop Justification
