@@ -13,5 +13,9 @@
 - F2C improved mean F1 from 80.98 to 83.57, improved observed agreement from 84.79 to 87.69, and reduced across-format F1 standard deviation from 5.65 to 2.87 relative to the matching base model artifact.
 - `python validate.py --compare` passes, including scoring structure and eval/method separation checks.
 
+### [2026-06-23 00:00] - core_claim
+- Continuation audit restored `core_claim`: the implementation is identifiable as F2C, evaluation is method-independent, and reproduced scores are generated from saved artifacts.
+- Added a CCE-only ablation path for the next job so the RTE Table 1 comparison can cover another reported proposed variant.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

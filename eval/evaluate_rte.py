@@ -11,6 +11,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", default="rte_core")
     parser.add_argument("--base", default="outputs/base_rte/predictions.jsonl")
+    parser.add_argument("--cce", default="outputs/cce_rte/predictions.jsonl")
     parser.add_argument("--f2c", default="outputs/f2c_rte/predictions.jsonl")
     parser.add_argument("--output", default="scoring/scores.json")
     args = parser.parse_args()
@@ -18,6 +19,8 @@ def main() -> None:
     results = {}
     if Path(args.base).exists():
         results["Base"] = summarize_predictions(args.base)
+    if Path(args.cce).exists():
+        results["CCE"] = summarize_predictions(args.cce)
     if Path(args.f2c).exists():
         results["F2C"] = summarize_predictions(args.f2c)
     payload = {"experiments": {args.experiment: {"results": results}}}
