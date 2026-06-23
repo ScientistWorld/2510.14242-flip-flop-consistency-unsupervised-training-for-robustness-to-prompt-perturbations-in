@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: pending
+gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Validated Base, CCE, and F2C RTE artifacts from saved predictions. CCE and F2C both improve mean F1, agreement, and across-format stability over Base; environment is packaged and validated."
+milestone: core_claim
+notes: ""

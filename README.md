@@ -200,7 +200,7 @@ Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, Wi
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
