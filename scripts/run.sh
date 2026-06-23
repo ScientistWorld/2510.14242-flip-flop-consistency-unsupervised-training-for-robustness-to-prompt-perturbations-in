@@ -22,6 +22,9 @@ export TOKENIZERS_PARALLELISM=false
 export RTE_TRAIN_LIMIT="${RTE_TRAIN_LIMIT:-1490}"
 export RTE_EVAL_LIMIT="${RTE_EVAL_LIMIT:-277}"
 export F2C_MODEL="${F2C_MODEL:-data/downloads/Qwen2.5-3B-Instruct}"
+export F2C_MAX_STEPS="${F2C_MAX_STEPS:-150}"
+export F2C_SELECTION_LIMIT="${F2C_SELECTION_LIMIT:-64}"
+export F2C_SELECT_EVERY_UPDATES="${F2C_SELECT_EVERY_UPDATES:-4}"
 
-bash scripts/reproduce.sh
+bash scripts/method.sh
 python validate.py --compare

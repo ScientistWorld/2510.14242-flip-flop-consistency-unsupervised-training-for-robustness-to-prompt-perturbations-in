@@ -44,9 +44,25 @@ export F2C_TEMPERATURE="${F2C_TEMPERATURE:-2.2}"
 export F2C_SELECTION_LIMIT="${F2C_SELECTION_LIMIT:-64}"
 export F2C_SELECT_EVERY_UPDATES="${F2C_SELECT_EVERY_UPDATES:-4}"
 
-rm -rf outputs/base_rte outputs/cce_rte outputs/f2c_rte checkpoints/cce_rte checkpoints/f2c_rte
+mkdir -p outputs checkpoints
 
-bash scripts/baseline.sh
-bash scripts/cce.sh
-bash scripts/method.sh
+if [ -s outputs/base_rte/predictions.jsonl ]; then
+  echo "[reproduce] Reusing existing Base predictions."
+else
+  bash scripts/baseline.sh
+fi
+
+if [ -s outputs/cce_rte/predictions.jsonl ] && [ -s checkpoints/cce_rte/adapter_model.safetensors ]; then
+  echo "[reproduce] Reusing existing CCE checkpoint and predictions."
+else
+  bash scripts/cce.sh
+fi
+
+if [ -s outputs/f2c_rte/predictions.jsonl ] && [ -s checkpoints/f2c_rte/adapter_model.safetensors ]; then
+  echo "[reproduce] Reusing existing F2C checkpoint and predictions."
+else
+  rm -rf outputs/f2c_rte checkpoints/f2c_rte
+  bash scripts/method.sh
+fi
+
 bash scripts/evaluate.sh

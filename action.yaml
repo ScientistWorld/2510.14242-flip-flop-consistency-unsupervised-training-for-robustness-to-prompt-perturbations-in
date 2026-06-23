@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Post-audit paper-aligned RTE rerun: regenerate Base, CCE, and F2C artifacts with Qwen2.5-3B-Instruct, vendored PromptSource RTE templates, public RTE hyperparameters, and mean-F1 checkpoint selection; then validate scores."
+notes: "Retry only the missing F2C stage after the prior job was killed by node reassignment; reuse completed Base/CCE artifacts, evaluate all available outputs, and compare scores."
