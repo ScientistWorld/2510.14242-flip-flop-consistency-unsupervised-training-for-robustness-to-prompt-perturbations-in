@@ -16,4 +16,20 @@
 
 set -e
 
-# uv pip install --system <packages>
+if ! command -v uv >/dev/null 2>&1; then
+  python -m pip install uv
+fi
+
+uv pip install --system \
+  "torch==2.8.0" \
+  "transformers==4.56.1" \
+  "peft==0.17.1" \
+  "accelerate==1.10.1" \
+  "datasets==4.1.0" \
+  "tokenizers==0.22.0" \
+  "sentencepiece==0.2.1" \
+  "scikit-learn==1.5.2" \
+  "numpy==2.1.3" \
+  "tqdm==4.67.1" \
+  "pyarrow==21.0.0" \
+  "safetensors==0.6.2"

@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "rte_core": {
+      "description": "RTE main prompt-perturbation benchmark from Table 1.",
+      "weight": 1.0,
+      "primary_metric": "mean_f1",
+      "metrics": {
+        "mean_f1": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "std_f1": {
+          "higher_is_better": false,
+          "coefficient": -0.4
+        },
+        "observed_agreement": {
+          "higher_is_better": true,
+          "coefficient": 0.6
+        }
+      },
+      "results": {
+        "Base": {
+          "type": "baseline",
+          "mean_f1": 77.9,
+          "std_f1": 4.12,
+          "observed_agreement": 85.08
+        },
+        "Swarm": {
+          "type": "baseline",
+          "mean_f1": 78.34,
+          "std_f1": 2.31,
+          "observed_agreement": 86.94
+        },
+        "CCE": {
+          "type": "proposed",
+          "mean_f1": 81.26,
+          "std_f1": 1.54,
+          "observed_agreement": 91.71
+        },
+        "F2C": {
+          "type": "proposed",
+          "mean_f1": 81.55,
+          "std_f1": 0.82,
+          "observed_agreement": 93.4
+        }
+      }
+    }
+  },
+  "_additional_table1_reference": {
+    "note": "Table 1 also reports ANLI R1/R2/R3, CB, COPA, HellaSwag, StoryCloze, WSC, Winogrande, and WiC. This reproduction targets the RTE core benchmark first."
+  }
+}

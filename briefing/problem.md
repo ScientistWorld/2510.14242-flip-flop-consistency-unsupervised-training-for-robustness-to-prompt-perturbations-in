@@ -1,17 +1,21 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+Large language models used for classification should give stable answers when a task input is expressed through different semantically equivalent prompt templates. In practice, surface changes such as wording, formatting, separators, label rendering, or template style can shift predictions and create large variation in reported performance.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a model be made more robust to prompt-template perturbations in an unsupervised setting, improving agreement across equivalent prompt formats without sacrificing task accuracy?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Prompt sensitivity makes benchmark results and deployed decisions depend on arbitrary formatting choices. A good solution would make classification behavior more reliable, reduce prompt-selection overhead, and support fairer multi-prompt evaluation.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should:
+
+- improve average task performance across prompt templates;
+- increase prediction agreement among templates for the same input;
+- reduce performance variance across templates;
+- avoid trivial collapse, such as predicting one label consistently while harming F1;
+- generalize beyond the exact dataset or prompt templates used for training.

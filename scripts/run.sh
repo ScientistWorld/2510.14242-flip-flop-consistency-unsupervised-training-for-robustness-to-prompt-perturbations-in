@@ -9,12 +9,19 @@
 # Make sure all data, code, and dependencies are already in the
 # workspace or baked into the container before submitting.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export HF_HOME=/home/user/data/downloads/hf_home
+export HF_DATASETS_CACHE=/home/user/data/downloads/hf_datasets
+export TRANSFORMERS_OFFLINE=1
+export HF_DATASETS_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+RTE_TRAIN_LIMIT="${RTE_TRAIN_LIMIT:-384}" \
+RTE_EVAL_LIMIT="${RTE_EVAL_LIMIT:-277}" \
+F2C_MAX_STEPS="${F2C_MAX_STEPS:-120}" \
+bash scripts/reproduce.sh
+
+python validate.py --compare

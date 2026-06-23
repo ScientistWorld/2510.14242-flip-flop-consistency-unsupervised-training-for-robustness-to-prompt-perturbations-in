@@ -2,36 +2,28 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis completed for the core method and RTE benchmark.
+- Implemented RTE prompt-format data loader with ten semantically equivalent templates.
+- Implemented the paper's F2C computation: strict-majority pseudo-labeling, CCE over consensus answers, confidence-based CC/NC split, JSD within the confident consensus set, and KL alignment from remaining formats to the confident mixture.
+- Implemented base-model and F2C prediction artifact generation plus method-agnostic evaluation over saved artifacts.
+- Verified `scripts/download.sh` uses reachable Hugging Face URLs for SuperGLUE RTE and Qwen2.5-1.5B-Instruct.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No compute-node results yet. The first submitted job will train a scaled F2C LoRA adapter on RTE and evaluate Base versus F2C on the official validation split.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the compute job and inspect `scoring/scores.json`.
+- If the method runs but the core claim is not supported, tune training scale or hyperparameters and resubmit.
+- If RTE core succeeds, expand to additional datasets or held-out-format experiments.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The paper used Qwen2.5-3B-Instruct. This workspace currently has Qwen2.5-1.5B-Instruct cached, so the first reproduction uses the same method at smaller model scale to fit available resources.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- **Model scale:** the paper fine-tunes Qwen2.5-3B-Instruct. This reproduction uses Qwen2.5-1.5B-Instruct for the first RTE run because it is already available in the shared model cache and keeps the full F2C procedure within budget.
+- **Prompt templates:** the paper uses PromptSource/P3 templates. This reproduction implements ten fixed RTE templates directly in `data/rte_data.py` to keep compute-node evaluation offline and portable.
+- **Experiment coverage:** the paper evaluates 11 datasets. The current core target is RTE first; additional datasets remain future expansion after the core run is validated.

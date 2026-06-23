@@ -13,8 +13,15 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+LIMIT="${RTE_EVAL_LIMIT:-}"
+ARGS=(--output outputs/base_rte/predictions.jsonl --bf16)
+if [ -n "$LIMIT" ]; then
+  ARGS+=(--limit "$LIMIT")
+fi
+
+python -m baseline.base_predict_rte "${ARGS[@]}"
+bash scripts/evaluate.sh
