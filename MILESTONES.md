@@ -23,4 +23,4 @@
 - `python validate.py --compare` passes with Base, CCE, and F2C results in `scoring/scores.json`.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The environment reproduces the central RTE robustness claim and adds a CCE ablation comparison; higher milestones require more paper datasets, held-out-format transfer, cross-dataset transfer, or additional baselines such as Swarm.
+- Completed at milestone `core_claim_plus`.
