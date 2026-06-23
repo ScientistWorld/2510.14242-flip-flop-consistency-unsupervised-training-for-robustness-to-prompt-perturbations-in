@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "rte_core": {
+      "results": {
+        "Base": {
+          "mean_f1": 75.10884537533789,
+          "std_f1": 8.292441156350424,
+          "observed_agreement": 82.5591656638588
+        },
+        "F2C": {
+          "mean_f1": 34.515366430260045,
+          "std_f1": 0.0,
+          "observed_agreement": 100.0
+        }
+      }
+    }
+  }
+}
