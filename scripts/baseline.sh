@@ -15,7 +15,9 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT"
 
 LIMIT="${RTE_EVAL_LIMIT:-}"
 MODEL="${F2C_MODEL:-data/downloads/Qwen2.5-3B-Instruct}"

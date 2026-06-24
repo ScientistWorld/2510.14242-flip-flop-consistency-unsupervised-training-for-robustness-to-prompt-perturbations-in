@@ -6,7 +6,9 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT"
 
 TRAIN_LIMIT="${RTE_TRAIN_LIMIT:-512}"
 EVAL_LIMIT="${RTE_EVAL_LIMIT:-}"

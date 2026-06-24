@@ -16,10 +16,12 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT"
 
-export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_home}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_datasets}"
+export HF_HOME="${HF_HOME:-$ROOT/data/downloads/hf_home}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$ROOT/data/downloads/hf_datasets}"
 export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
 export HF_DATASETS_OFFLINE="${HF_DATASETS_OFFLINE:-1}"
 export TOKENIZERS_PARALLELISM="${TOKENIZERS_PARALLELISM:-false}"
