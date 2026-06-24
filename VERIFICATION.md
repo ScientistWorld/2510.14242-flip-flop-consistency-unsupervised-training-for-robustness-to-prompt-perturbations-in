@@ -6,14 +6,16 @@ The workspace started with a claimed `core_claim` milestone and existing RTE art
 
 ## Issues Found
 
-- **Critical documentation separation issue:** `briefing/evaluation.md` and `scoring/EXPERIMENTS.md` named the reproduced methods and backbone in method-agnostic files. This would leak solution details in from-scratch mode.
-- **Minor evaluation maintenance issue:** `eval/train/evaluate.py` and `eval/test/evaluate.py` duplicated metric implementations and depended on NumPy/scikit-learn even though the main evaluator already used shared pure-Python metrics.
+- **Critical evaluator hygiene issue:** train/test discovery scanned every `outputs/*/predictions.jsonl`, so optional auxiliary experiments could overwrite core method entries by method name if they wrote standard prediction filenames.
+- **Minor documentation drift:** progress files still described the held-out-format expansion as queued, even though final verification should not depend on an unrun optional job.
 - **No portability issue found:** `scripts/download.sh` is self-contained, writes to `data/downloads/`, has no `shared/` references, and every listed HuggingFace target returned HTTP 200 after redirects.
+- **No scoring issue found:** scored metrics measure task performance and robustness directly; none optimize deviation from paper values or wall-clock speed.
 
 ## Fixes Applied
 
-- Rewrote `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`, and `scoring/DIRECTION.md` to describe the task, constraints, and scoring protocol without revealing the paper method's architecture or training recipe.
-- Centralized train/test slice scoring on `eval.metrics.summarize_prediction_rows`, so all evaluation entry points compute the same metrics from saved prediction artifacts.
+- Narrowed default train/test artifact discovery to the documented `outputs/*_rte/predictions.jsonl` contract.
+- Changed `scripts/heldout_formats.sh` to write `heldout_predictions.jsonl` for auxiliary artifacts, keeping them out of default core scoring.
+- Updated `MILESTONES.md`, `PROGRESS.md`, and `CHECKLIST.md` to describe the final verified state rather than a pending job.
 - Re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare`; all checks passed.
 
 ## Final Judgment

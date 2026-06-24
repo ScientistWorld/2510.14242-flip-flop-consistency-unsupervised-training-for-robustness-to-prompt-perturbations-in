@@ -15,7 +15,6 @@ DEFAULT_TRAIN_SCORES = "scoring/scores_train.json"
 DEFAULT_SEED = "2510.14242-rte-split-v1"
 DEFAULT_GLOBS = (
     "outputs/*_rte/predictions.jsonl",
-    "outputs/*/predictions.jsonl",
 )
 
 

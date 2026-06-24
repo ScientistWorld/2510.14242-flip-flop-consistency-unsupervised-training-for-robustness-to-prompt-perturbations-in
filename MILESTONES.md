@@ -43,5 +43,10 @@
 - Added reusable format-id scoring for base and adapter prediction artifacts plus `scripts/heldout_formats.sh`.
 - Milestone remains `core_claim` until the compute job completes and shows the held-out-format setting supports the claim.
 
+### [2026-06-24 09:50] - core_claim
+- Final verification kept the milestone at `core_claim`.
+- Verified strict method-agnostic files, download URLs, scoring coefficients, train/test split independence, and evaluator separation.
+- Fixed default train/test artifact discovery so optional auxiliary held-out outputs cannot contaminate the core RTE score set, then re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
+
 ## Stop Justification
-- Core Table 1 RTE reproduction is complete. An auxiliary held-out-format expansion is now queued; do not promote beyond `core_claim` until its results are available.
+- Core Table 1 RTE reproduction is complete and final verification accepts `core_claim`. Optional held-out-format tooling is packaged for future expansion, but no higher milestone is claimed without completed held-out results.

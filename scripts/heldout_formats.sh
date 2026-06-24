@@ -30,7 +30,7 @@ mkdir -p outputs/base_rte_heldout5 outputs/f2c_rte_heldout5 checkpoints
 
 python -m baseline.base_predict_rte \
   --base-model "$MODEL" \
-  --output outputs/base_rte_heldout5/predictions.jsonl \
+  --output outputs/base_rte_heldout5/heldout_predictions.jsonl \
   --limit "$EVAL_LIMIT" \
   --format-ids "$EVAL_FORMAT_IDS" \
   --bf16
@@ -56,7 +56,7 @@ python -m method.train_f2c_rte \
 python -m method.predict_rte \
   --base-model "$MODEL" \
   --adapter "$OUT_DIR" \
-  --output outputs/f2c_rte_heldout5/predictions.jsonl \
+  --output outputs/f2c_rte_heldout5/heldout_predictions.jsonl \
   --method-name F2C \
   --limit "$EVAL_LIMIT" \
   --format-ids "$EVAL_FORMAT_IDS" \
@@ -64,7 +64,7 @@ python -m method.predict_rte \
 
 python -m eval.evaluate_rte \
   --experiment rte_heldout_formats \
-  --base outputs/base_rte_heldout5/predictions.jsonl \
-  --cce outputs/cce_rte_heldout5/predictions.jsonl \
-  --f2c outputs/f2c_rte_heldout5/predictions.jsonl \
+  --base outputs/base_rte_heldout5/heldout_predictions.jsonl \
+  --cce outputs/cce_rte_heldout5/heldout_predictions.jsonl \
+  --f2c outputs/f2c_rte_heldout5/heldout_predictions.jsonl \
   --output scoring/scores_heldout_formats.json

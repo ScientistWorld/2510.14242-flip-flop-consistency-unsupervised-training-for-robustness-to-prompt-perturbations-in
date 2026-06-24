@@ -21,7 +21,7 @@
 - `scripts/reproduce.sh` is now resumable: it reuses completed Base/CCE/F2C artifacts and reruns only missing stages, avoiding loss of completed work after scheduler interruptions.
 - The focused F2C retry completed successfully and `validate.py --compare` passes with Base, CCE, and F2C all scored in `scoring/scores.json`.
 - Refreshed `scoring/scores.json` on 2026-06-24 so it includes every declared target metric: mean F1, worst-format F1, F1 standard deviation, minimum label recall, and observed agreement.
-- Added an auxiliary held-out-format runner for the Section 5.3 RTE protocol: training on the first five prompt formats and evaluating on the remaining five formats.
+- Added an auxiliary held-out-format runner for the Section 5.3 RTE protocol: training on the first five prompt formats and evaluating on the remaining five formats. Final verification keeps these outputs outside default core scorer discovery so optional experiments cannot overwrite the main RTE result set.
 
 ## Results
 
@@ -44,7 +44,7 @@
 
 - Higher milestones would require additional datasets from the paper, held-out prompt-format experiments, cross-dataset transfer, or additional baselines such as Swarm.
 - Held-out prompt-format experiments from Section 5.3 are not added to scoring because the markdown does not provide exact RTE held-out-format numeric references; adding invented reference values would violate the reproduction protocol.
-- Submit and inspect the held-out-format RTE expansion. If F2C improves held-out mean F1 and agreement without worsening collapse diagnostics, document it as support for `core_claim_plus`; otherwise keep it as an informative failed expansion.
+- Run and inspect the optional held-out-format RTE expansion. If F2C improves held-out mean F1 and agreement without worsening collapse diagnostics, document it as support for `core_claim_plus`; otherwise keep it as an informative failed expansion.
 
 ## Issues
 
@@ -53,7 +53,7 @@
 - The final 3B run did not match the paper's RTE agreement value exactly, but it improved all three target metrics relative to its own Base run and is numerically in the same range as the paper.
 - Job `c697287e-918` was killed with exit code -9 after Hive reported the node was reassigned. This was an infrastructure interruption, not a model or data failure; Base and CCE artifacts from the same job remain valid and F2C is being retried alone.
 - Job `5d3ce46a-d42` completed the F2C retry successfully. The F2C gains are modest, so the final milestone is kept at `core_claim` rather than promoted to a higher milestone.
-- Figure 2 provides held-out-format trends but no exact numeric table in the markdown. The new auxiliary scorer writes `scoring/scores_heldout_formats.json`; it is intentionally not folded into `reference.json` until a numeric reference can be justified.
+- Figure 2 provides held-out-format trends but no exact numeric table in the markdown. The auxiliary scorer writes `scoring/scores_heldout_formats.json`; it is intentionally not folded into `reference.json` until a numeric reference can be justified.
 
 ## Deviations from Paper
 
