@@ -49,4 +49,4 @@
 - Fixed default train/test artifact discovery so optional auxiliary held-out outputs cannot contaminate the core RTE score set, then re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
 
 ## Stop Justification
-- Core Table 1 RTE reproduction is complete and final verification accepts `core_claim`. Optional held-out-format tooling is packaged for future expansion, but no higher milestone is claimed without completed held-out results.
+- Completed at milestone `core_claim`.
