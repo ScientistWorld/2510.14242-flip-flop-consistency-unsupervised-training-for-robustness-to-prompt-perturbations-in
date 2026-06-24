@@ -38,5 +38,10 @@
 - Final verification kept the milestone at `core_claim`.
 - Removed method-name leakage from strict method-agnostic documentation, centralized train/test scoring on the shared evaluator metrics, verified all download URLs return HTTP 200, and re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
 
+### [2026-06-24 09:45] - core_claim
+- Prepared an additional RTE held-out prompt-format experiment matching Section 5.3: train F2C on formats 0-4 and evaluate Base/F2C on formats 5-9.
+- Added reusable format-id scoring for base and adapter prediction artifacts plus `scripts/heldout_formats.sh`.
+- Milestone remains `core_claim` until the compute job completes and shows the held-out-format setting supports the claim.
+
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Core Table 1 RTE reproduction is complete. An auxiliary held-out-format expansion is now queued; do not promote beyond `core_claim` until its results are available.

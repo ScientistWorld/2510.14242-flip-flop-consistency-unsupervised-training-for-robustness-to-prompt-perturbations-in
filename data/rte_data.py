@@ -13,9 +13,6 @@ from typing import Iterable
 
 from pathlib import Path
 
-from datasets import load_dataset
-
-
 LABELS = ["Yes", "No"]
 RTE_TEMPLATES: list[tuple[str, tuple[str, str]]] = [
     (
@@ -84,12 +81,38 @@ def answer_for_label(template_id: int, label: int) -> str:
     return RTE_TEMPLATES[template_id][1][label]
 
 
+def parse_format_ids(value: str | None, count: int) -> list[int]:
+    if value is None:
+        return list(range(count))
+    ids: list[int] = []
+    for part in value.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            start_text, end_text = part.split("-", 1)
+            start = int(start_text)
+            end = int(end_text)
+            step = 1 if end >= start else -1
+            ids.extend(range(start, end + step, step))
+        else:
+            ids.append(int(part))
+    if not ids:
+        raise ValueError("format list did not contain any template ids")
+    bad = [idx for idx in ids if idx < 0 or idx >= len(RTE_TEMPLATES)]
+    if bad:
+        raise ValueError(f"Template ids out of range 0..{len(RTE_TEMPLATES) - 1}: {bad}")
+    return ids
+
+
 def load_rte_examples(
     split: str,
     cache_dir: str = "data/downloads/hf_datasets",
     limit: int | None = None,
     seed: int = 13,
 ) -> list[RTEExample]:
+    from datasets import load_dataset
+
     local_parquet = Path("data/downloads/super_glue/rte") / f"{split}-00000-of-00001.parquet"
     if local_parquet.exists():
         ds = load_dataset("parquet", data_files=str(local_parquet), split="train", cache_dir=cache_dir)

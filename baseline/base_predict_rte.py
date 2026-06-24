@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from data.rte_data import LABELS, answer_for_label, load_rte_examples, render_rte_template
+from data.rte_data import LABELS, answer_for_label, load_rte_examples, parse_format_ids, render_rte_template
 
 
 def mean_answer_ll(model, tokenizer, prompt: str, answer: str, device: torch.device) -> float:
@@ -33,6 +33,11 @@ def main() -> None:
     parser.add_argument("--output", default="outputs/base_rte/predictions.jsonl")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--formats", type=int, default=10)
+    parser.add_argument(
+        "--format-ids",
+        default=None,
+        help="Comma/range list of PromptSource template ids to score, e.g. '0-4' or '5,6,7,8,9'. Overrides --formats.",
+    )
     parser.add_argument("--bf16", action="store_true")
     args = parser.parse_args()
 
@@ -48,13 +53,14 @@ def main() -> None:
     model.eval()
 
     examples = load_rte_examples(args.split, cache_dir=args.cache_dir, limit=args.limit)
+    format_ids = parse_format_ids(args.format_ids, args.formats)
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w") as f:
         for ex in tqdm(examples, desc="predict-base"):
             preds = []
             scores = []
-            for v in range(args.formats):
+            for v in format_ids:
                 prompt = render_rte_template(ex, v)
                 label_scores = [mean_answer_ll(model, tokenizer, prompt, answer_for_label(v, c), device) for c in range(len(LABELS))]
                 preds.append(max(range(len(label_scores)), key=lambda c: label_scores[c]))
@@ -68,6 +74,7 @@ def main() -> None:
                         "label_scores": scores,
                         "method": "Base",
                         "dataset": "rte",
+                        "format_ids": format_ids,
                     }
                 )
                 + "\n"
