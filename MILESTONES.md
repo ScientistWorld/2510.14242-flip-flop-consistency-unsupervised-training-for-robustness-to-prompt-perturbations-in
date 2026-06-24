@@ -30,5 +30,9 @@
 - Final audited RTE scores are Base 71.47 / 8.71 / 78.76, CCE 72.70 / 7.47 / 79.60, and F2C 72.41 / 7.86 / 79.73 for mean F1 / std F1 / observed agreement.
 - F2C improves all three target metrics over the matching Base artifact, satisfying the core prompt-robustness claim with both benefit and constraint metrics.
 
+### [2026-06-24 09:33] - core_claim
+- Refreshed the reusable evaluator to compute the full target metric set directly from saved prediction artifacts: mean F1, worst-format F1, F1 standard deviation, minimum label recall, and observed agreement.
+- Revalidated the workspace with `python validate.py --compare`; all structural checks passed and the final RTE artifacts still support `core_claim`.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

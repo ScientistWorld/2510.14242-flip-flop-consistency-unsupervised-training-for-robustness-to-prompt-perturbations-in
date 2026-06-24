@@ -4,18 +4,24 @@
       "results": {
         "Base": {
           "mean_f1": 71.46926458316287,
+          "worst_format_f1": 58.25499117305125,
           "std_f1": 8.71202456839873,
-          "observed_agreement": 78.76454071399918
+          "min_label_recall": 30.136986301369863,
+          "observed_agreement": 78.7645407139992
         },
         "CCE": {
           "mean_f1": 72.701404920457,
+          "worst_format_f1": 61.18196616887253,
           "std_f1": 7.469487349934668,
-          "observed_agreement": 79.59887685519455
+          "min_label_recall": 34.24657534246575,
+          "observed_agreement": 79.59887685519453
         },
         "F2C": {
-          "mean_f1": 72.40810938718452,
+          "mean_f1": 72.40810938718451,
+          "worst_format_f1": 60.21982397019722,
           "std_f1": 7.859508571051561,
-          "observed_agreement": 79.72723626153228
+          "min_label_recall": 32.87671232876712,
+          "observed_agreement": 79.7272362615323
         }
       }
     }

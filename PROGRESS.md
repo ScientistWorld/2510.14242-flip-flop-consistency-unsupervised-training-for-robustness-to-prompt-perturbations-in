@@ -20,6 +20,7 @@
 - The audited rerun completed Base and CCE with the corrected PromptSource setup before an infrastructure kill interrupted F2C; both completed artifacts are reusable and scored by the common evaluator.
 - `scripts/reproduce.sh` is now resumable: it reuses completed Base/CCE/F2C artifacts and reruns only missing stages, avoiding loss of completed work after scheduler interruptions.
 - The focused F2C retry completed successfully and `validate.py --compare` passes with Base, CCE, and F2C all scored in `scoring/scores.json`.
+- Refreshed `scoring/scores.json` on 2026-06-24 so it includes every declared target metric: mean F1, worst-format F1, F1 standard deviation, minimum label recall, and observed agreement.
 
 ## Results
 
@@ -31,12 +32,12 @@
   - Paper-scale fourth run: Base mean F1 80.98, std F1 5.65, observed agreement 84.79; F2C mean F1 83.57, std F1 2.87, observed agreement 87.69.
   - Paper-scale CCE ablation: mean F1 83.74, std F1 2.83, observed agreement 87.37.
 - Audited PromptSource/Qwen2.5-3B rerun completed before F2C:
-  - Base: mean F1 71.47, std F1 8.71, observed agreement 78.76.
-  - CCE: mean F1 72.70, std F1 7.47, observed agreement 79.60.
-  - F2C: mean F1 72.41, std F1 7.86, observed agreement 79.73.
+  - Base: mean F1 71.47, worst-format F1 58.25, std F1 8.71, min label recall 30.14, observed agreement 78.76.
+  - CCE: mean F1 72.70, worst-format F1 61.18, std F1 7.47, min label recall 34.25, observed agreement 79.60.
+  - F2C: mean F1 72.41, worst-format F1 60.22, std F1 7.86, min label recall 32.88, observed agreement 79.73.
 - The fourth run reaches `core_claim`: F2C improves mean F1 by 2.59 points, reduces std F1 by 2.77 points, and improves observed agreement by 2.90 points versus the matching Base artifact.
 - The CCE run adds ablation coverage within the same RTE target: another Table 1 proposed-method variant improves over Base on the same benefit and constraint metrics.
-- The audited final run independently supports `core_claim`: F2C improves over the matching Base by +0.94 mean F1, -0.85 std F1, and +0.96 observed agreement. CCE is slightly stronger than F2C on mean F1 and std F1 in this run, while F2C has the best observed agreement.
+- The audited final run independently supports `core_claim`: F2C improves over the matching Base by +0.94 mean F1, +1.96 worst-format F1, -0.85 std F1, +2.74 min label recall, and +0.96 observed agreement. CCE is slightly stronger than F2C on mean F1, worst-format F1, min label recall, and std F1 in this run, while F2C has the best observed agreement.
 
 ## Remaining
 
