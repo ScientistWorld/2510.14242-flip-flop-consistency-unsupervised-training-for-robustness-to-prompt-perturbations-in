@@ -1,4 +1,3 @@
 action: done
-gpus: 0
-test: false
-notes: "Stratified deterministic 50/50 RTE artifact split; 15 train metrics, 15 test metrics; mean-F1 test-train gaps are +1.8 to +2.1 points and agreement gaps are -3.8 to -4.2 points; no remaining nulls or saturation caveats."
+milestone: core_claim
+notes: "Core RTE prompt-robustness claim reproduced: audited Qwen2.5-3B run has F2C outperforming Base on mean F1 (72.41 vs 71.47), std F1 (7.86 vs 8.71, lower is better), and observed agreement (79.73 vs 78.76). Split scores are populated and validate.py --compare passes."
