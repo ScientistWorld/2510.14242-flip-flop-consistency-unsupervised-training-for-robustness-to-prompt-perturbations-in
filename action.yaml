@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh over saved RTE prediction artifacts; populate split scores for Base, CCE, and F2C."
+notes: "Stratified deterministic 50/50 RTE artifact split; 15 train metrics, 15 test metrics; mean-F1 test-train gaps are +1.8 to +2.1 points and agreement gaps are -3.8 to -4.2 points; no remaining nulls or saturation caveats."
