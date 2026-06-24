@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 1
+test: false
 milestone: core_claim
-notes: "Final verification passed after method-agnostic documentation cleanup and shared evaluator refactor; RTE core gym is ready."
+notes: "Run the RTE Section 5.3 held-out-format expansion: train F2C on formats 0-4 and score Base/F2C on formats 5-9."
