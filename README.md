@@ -73,26 +73,25 @@ The total per-example objective is zero without strict majority, CCE plus JSD fo
 
 ## Metrics
 
-- **mean_f1:** average F1 across prompt templates for a dataset; higher is better.
-- **std_f1:** standard deviation of F1 across prompt templates; lower is better because it indicates less prompt-format instability.
+- **mean_f1:** average macro-F1 across prompt templates for a dataset; higher is better.
+- **worst_format_f1:** the lowest macro-F1 among the evaluated prompt templates; higher is better.
+- **std_f1:** standard deviation of macro-F1 across prompt templates; lower is better because it indicates less prompt-format instability.
+- **min_label_recall:** the lowest recall for any label under any prompt template; higher is better and guards against one-label collapse.
 - **observed_agreement:** raw observed agreement across prompt-template predictions for each input, averaged over inputs; higher is better. Per item, it is the probability that two uniformly sampled templates predict the same label.
 
 These metrics must be reported together. Agreement alone is insufficient because a degenerate classifier can be highly consistent while performing poorly.
 
-## Baselines and Targets
+## Core Benchmark
 
-Main Table 1 compares four systems on 11 datasets: Base Qwen2.5-3B-Instruct, Swarm distillation, CCE, and F2C. RTE is the compact core target:
+The current gym scores binary textual entailment on RTE with ten semantically equivalent PromptSource/P3 templates. A submitted system writes one prediction vector per example, containing one predicted label for each template. `scripts/evaluate.sh` reads those saved artifacts and writes the aggregate metrics to `scoring/scores.json`.
 
-- Base: 77.90 mean_f1, 4.12 std_f1, 85.08 observed_agreement.
-- Swarm: 78.34 mean_f1, 2.31 std_f1, 86.94 observed_agreement.
-- CCE: 81.26 mean_f1, 1.54 std_f1, 91.71 observed_agreement.
-- F2C: 81.55 mean_f1, 0.82 std_f1, 93.40 observed_agreement.
-
-Across all 11 datasets, F2C should improve the average tradeoff: higher mean_f1 and observed_agreement than Base/Swarm while reducing std_f1 on most datasets.
+Published comparison numbers from the paper are preserved in `scoring/reference.json` for context and automated comparison. This document intentionally describes only the task and measurement protocol.
 
 ## Evaluation Protocol
 
-Use the paper's classification setting with PromptSource/P3 templates. This workspace vendors the upstream PromptSource SuperGLUE/RTE templates into `data/rte_data.py` so compute-node runs are offline and reproducible while preserving the prompt perturbation set. Training uses labels only indirectly if needed for validation/model selection; the unsupervised training objective must not use gold labels as supervision. Evaluate on the official validation split where official test labels are unavailable. Report every metric per dataset and per system as percentages, averaged over all prompt formats for mean_f1 and std_f1, and across all examples for observed_agreement.
+Use the classification setting with PromptSource/P3 templates. This workspace vendors the upstream PromptSource SuperGLUE/RTE templates into `data/rte_data.py` so compute-node runs are offline and reproducible while preserving the prompt perturbation set. Training data may come only from the official training split. The official validation split is used for scoring because official test labels are unavailable. Do not train on the official validation labels or tune directly against the validation scores.
+
+Report every metric as a percentage. `mean_f1`, `worst_format_f1`, `std_f1`, and `min_label_recall` are computed from per-template predictions; `observed_agreement` is computed across templates for each example and then averaged across examples.
 
 Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, WiC 10, Winogrande 5, HellaSwag 4, StoryCloze 5, ANLI R1/R2/R3 15 each. The paper derives validation splits from training data and uses official validation as test for most datasets; StoryCloze uses the 2016 test file for evaluation.
 
@@ -372,6 +371,50 @@ Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, Wi
 - Job `5d3ce46a-d42` completed the missing F2C stage and validated the full RTE score file.
 - Final audited RTE scores are Base 71.47 / 8.71 / 78.76, CCE 72.70 / 7.47 / 79.60, and F2C 72.41 / 7.86 / 79.73 for mean F1 / std F1 / observed agreement.
 - F2C improves all three target metrics over the matching Base artifact, satisfying the core prompt-robustness claim with both benefit and constraint metrics.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 9m | **GPU**: 0.0h
+- **Jobs**: 8 total (7 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 19:22] - none
+- Started from a partially populated F2C reproduction workspace.
+- Read the paper markdown and checked the PDF for the missing code-release link.
+
+### [2026-06-23 19:22] - method_runs
+- Confirmed the implementation contains the paper's actual F2C computation: strict majority pseudo-labeling, CCE, confidence-based CC/NC split, JSD within CC, and KL alignment from NC to the CC mixture.
+- Existing compute artifacts show the method, baseline, and evaluator run end-to-end on RTE.
+
+### [2026-06-23 19:22] - core_claim
+- Existing RTE official-validation artifacts show F2C improves mean F1, lowers across-format F1 standard deviation, and increases observed agreement relative to the matching base model.
+- Added official-code-release notes and aligned the next run's defaults with the public RTE hyperparameter configuration.
+
+### [2026-06-23 19:25] - core_claim
+- Audited the continuation workspace and kept the milestone at `core_claim`: the RTE core result is supported, but the checked `core_claim_plus` item was not justified by a separate setting.
+- Tightened the runnable code before resubmission by aligning default F2C hyperparameters with the public RTE config, accumulating gradients only on examples with a consensus loss, using PromptSource/P3 RTE templates with template-specific answer verbalizers, restoring paper-style validation mean-F1 checkpoint selection, and making `scripts/reproduce.sh` regenerate Base, CCE, and F2C artifacts from a clean state.
+
+### [2026-06-23 23:04] - core_claim
+- Job `c697287e-918` completed Base and CCE under the corrected PromptSource/Qwen2.5-3B setup, then was killed by scheduler node reassignment shortly after F2C training began.
+- Base scored mean F1 71.47, std F1 8.71, and observed agreement 78.76; CCE scored mean F1 72.70, std F1 7.47, and observed agreement 79.60.
+- Made `scripts/reproduce.sh` resumable and prepared a focused F2C-only retry that preserves the completed Base and CCE artifacts.
+
+### [2026-06-23 23:34] - core_claim
+- Job `5d3ce46a-d42` completed the missing F2C stage and validated the full RTE score file.
+- Final audited RTE scores are Base 71.47 / 8.71 / 78.76, CCE 72.70 / 7.47 / 79.60, and F2C 72.41 / 7.86 / 79.73 for mean F1 / std F1 / observed agreement.
+- F2C improves all three target metrics over the matching Base artifact, satisfying the core prompt-robustness claim with both benefit and constraint metrics.
+
+### [2026-06-24 09:33] - core_claim
+- Refreshed the reusable evaluator to compute the full target metric set directly from saved prediction artifacts: mean F1, worst-format F1, F1 standard deviation, minimum label recall, and observed agreement.
+- Revalidated the workspace with `python validate.py --compare`; all structural checks passed and the final RTE artifacts still support `core_claim`.
+
+### [2026-06-24 09:39] - core_claim
+- Final verification kept the milestone at `core_claim`.
+- Removed method-name leakage from strict method-agnostic documentation, centralized train/test scoring on the shared evaluator metrics, verified all download URLs return HTTP 200, and re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
 
 </details>
 
