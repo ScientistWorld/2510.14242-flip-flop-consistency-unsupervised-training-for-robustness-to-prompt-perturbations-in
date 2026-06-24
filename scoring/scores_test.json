@@ -6,23 +6,23 @@
       "train_scores": "scoring/scores_train.json",
       "results": {
         "Base": {
-          "mean_f1": 72.32045319556053,
+          "mean_f1": 72.32045319556052,
           "worst_format_f1": 58.86264618206833,
           "std_f1": 8.520126004648665,
           "min_label_recall": 31.506849315068493,
-          "observed_agreement": 76.87600644122382
+          "observed_agreement": 76.87600644122384
         },
         "CCE": {
           "mean_f1": 73.67695982112403,
           "worst_format_f1": 61.12237998647735,
           "std_f1": 7.378514937122775,
           "min_label_recall": 35.61643835616438,
-          "observed_agreement": 77.50402576489532
+          "observed_agreement": 77.50402576489533
         },
         "F2C": {
           "mean_f1": 73.23988439712681,
           "worst_format_f1": 60.18104667609619,
-          "std_f1": 7.695962903454869,
+          "std_f1": 7.69596290345487,
           "min_label_recall": 34.24657534246575,
           "observed_agreement": 77.80998389694041
         }

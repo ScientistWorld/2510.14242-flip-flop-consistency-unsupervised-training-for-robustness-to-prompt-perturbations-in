@@ -7,7 +7,23 @@ from pathlib import Path
 
 def load_predictions(path: str | Path) -> list[dict]:
     with Path(path).open() as f:
-        return [json.loads(line) for line in f if line.strip()]
+        rows = [json.loads(line) for line in f if line.strip()]
+    validate_prediction_rows(rows, path)
+    return rows
+
+
+def validate_prediction_rows(rows: list[dict], source: str | Path = "prediction rows") -> None:
+    if not rows:
+        return
+    num_formats = len(rows[0].get("predictions", []))
+    for row in rows:
+        missing = {"idx", "gold", "predictions"} - set(row)
+        if missing:
+            raise ValueError(f"{source} is missing required fields: {sorted(missing)}")
+        if not isinstance(row["predictions"], list) or not row["predictions"]:
+            raise ValueError(f"{source} contains an empty predictions list for idx={row.get('idx')}")
+        if len(row["predictions"]) != num_formats:
+            raise ValueError(f"{source} has inconsistent prompt-format prediction counts")
 
 
 def observed_agreement(rows: list[dict], num_labels: int) -> float:
@@ -62,6 +78,11 @@ def min_label_recall(rows: list[dict], num_labels: int = 2) -> float:
 
 def summarize_predictions(path: str | Path, num_labels: int = 2) -> dict[str, float]:
     rows = load_predictions(path)
+    return summarize_prediction_rows(rows, num_labels)
+
+
+def summarize_prediction_rows(rows: list[dict], num_labels: int = 2) -> dict[str, float]:
+    validate_prediction_rows(rows)
     f1s = format_f1s(rows, num_labels)
     mean_f1 = sum(f1s) / max(1, len(f1s))
     variance = sum((x - mean_f1) ** 2 for x in f1s) / max(1, len(f1s))

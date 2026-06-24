@@ -6,7 +6,7 @@ This benchmark studies robustness of LLM classification under semantically equiv
 
 ## Core Contribution Scope
 
-Work should remain in the family of training or adaptation methods that use multiple equivalent prompt formats for each input to improve prompt robustness. Improvements may change pseudo-labeling, confidence estimation, alignment losses, adapter training, optimization schedules, or prompt-set usage.
+Work should remain in the family of methods that use multiple semantically equivalent prompt formats for each input to improve prompt robustness. Improvements may change how information from prompt variants is used during training, adaptation, calibration, or prediction, but they must preserve the fixed task, fixed prompt set, fixed model scale, and saved-artifact evaluation interface.
 
 ## Out of Bounds
 

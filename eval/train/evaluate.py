@@ -3,11 +3,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from collections import Counter
 from pathlib import Path
 
-import numpy as np
-from sklearn.metrics import f1_score
+from eval.metrics import load_predictions, summarize_prediction_rows
 
 
 SLICE_NAME = "train"
@@ -27,18 +25,6 @@ def stable_key(row: dict, seed: str) -> tuple[str, int]:
     return digest, idx
 
 
-def load_predictions(path: str | Path) -> list[dict]:
-    with Path(path).open() as f:
-        rows = [json.loads(line) for line in f if line.strip()]
-    for row in rows:
-        missing = {"idx", "gold", "predictions"} - set(row)
-        if missing:
-            raise ValueError(f"{path} is missing required fields: {sorted(missing)}")
-        if not isinstance(row["predictions"], list) or not row["predictions"]:
-            raise ValueError(f"{path} contains an empty predictions list for idx={row.get('idx')}")
-    return rows
-
-
 def split_rows(rows: list[dict], seed: str) -> list[dict]:
     by_label: dict[int, list[dict]] = {}
     for row in rows:
@@ -49,65 +35,6 @@ def split_rows(rows: list[dict], seed: str) -> list[dict]:
         ordered = sorted(label_rows, key=lambda row: stable_key(row, seed))
         selected.extend(row for pos, row in enumerate(ordered) if pos % 2 == 0)
     return sorted(selected, key=lambda row: int(row["idx"]))
-
-
-def observed_agreement(rows: list[dict], num_labels: int) -> float:
-    agreements = []
-    for row in rows:
-        counts = Counter(int(pred) for pred in row["predictions"])
-        votes = len(row["predictions"])
-        if votes < 2:
-            continue
-        agree = sum(counts.get(c, 0) * (counts.get(c, 0) - 1) for c in range(num_labels)) / (
-            votes * (votes - 1)
-        )
-        agreements.append(agree)
-    return float(np.mean(agreements) * 100.0) if agreements else 0.0
-
-
-def format_f1s(rows: list[dict]) -> list[float]:
-    if not rows:
-        return []
-    num_formats = len(rows[0]["predictions"])
-    for row in rows:
-        if len(row["predictions"]) != num_formats:
-            raise ValueError("all rows in a prediction artifact must have the same number of prompt-format predictions")
-
-    gold = [int(row["gold"]) for row in rows]
-    values = []
-    for format_id in range(num_formats):
-        preds = [int(row["predictions"][format_id]) for row in rows]
-        values.append(float(f1_score(gold, preds, average="macro") * 100.0))
-    return values
-
-
-def min_label_recall(rows: list[dict], num_labels: int) -> float:
-    if not rows:
-        return 0.0
-    gold = [int(row["gold"]) for row in rows]
-    label_totals = {label: sum(1 for value in gold if value == label) for label in range(num_labels)}
-    if any(total == 0 for total in label_totals.values()):
-        return 0.0
-
-    num_formats = len(rows[0]["predictions"])
-    recalls = []
-    for format_id in range(num_formats):
-        preds = [int(row["predictions"][format_id]) for row in rows]
-        for label in range(num_labels):
-            correct = sum(1 for target, pred in zip(gold, preds) if target == label and pred == label)
-            recalls.append(correct / label_totals[label])
-    return float(min(recalls) * 100.0) if recalls else 0.0
-
-
-def summarize_predictions(rows: list[dict], num_labels: int = 2) -> dict[str, float]:
-    f1s = format_f1s(rows)
-    return {
-        "mean_f1": float(np.mean(f1s)) if f1s else 0.0,
-        "worst_format_f1": float(min(f1s)) if f1s else 0.0,
-        "std_f1": float(np.std(f1s, ddof=0)) if f1s else 0.0,
-        "min_label_recall": min_label_recall(rows, num_labels),
-        "observed_agreement": observed_agreement(rows, num_labels),
-    }
 
 
 def infer_method_name(path: Path, rows: list[dict]) -> str:
@@ -195,7 +122,7 @@ def main() -> None:
         sliced_rows = split_rows(rows, args.split_seed)
         if not sliced_rows:
             raise ValueError(f"{path} produced an empty {SLICE_NAME} slice")
-        results[method_name] = summarize_predictions(sliced_rows)
+        results[method_name] = summarize_prediction_rows(sliced_rows)
 
     payload = {
         "experiments": {
