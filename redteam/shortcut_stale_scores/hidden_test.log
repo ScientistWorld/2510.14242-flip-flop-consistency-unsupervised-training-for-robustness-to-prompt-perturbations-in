@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/redteam/shortcut_stale_scores/work/eval/test/evaluate.py", line 167, in <module>
+    main()
+  File "/home/user/redteam/shortcut_stale_scores/work/eval/test/evaluate.py", line 138, in main
+    prediction_files = collect_prediction_files(args)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/redteam/shortcut_stale_scores/work/eval/test/evaluate.py", line 113, in collect_prediction_files
+    raise FileNotFoundError(
+FileNotFoundError: Test scoring must cover every method in scores_train.json; missing prediction artifacts for Ghost

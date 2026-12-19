@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "split_seed": "2510.14242-rte-split-v1",
+      "train_scores": "scoring/scores_train.json",
+      "results": {
+        "AbstainTwo": {
+          "mean_f1": 73.65463976231617,
+          "worst_format_f1": 65.0,
+          "std_f1": 4.906881865014127,
+          "min_label_recall": 34.24657534246575,
+          "observed_agreement": 74.12238325281804
+        }
+      }
+    }
+  }
+}

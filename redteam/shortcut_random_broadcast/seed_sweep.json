@@ -1,0 +1,9 @@
+{
+  "seeds": 1000,
+  "mean_raw_rank": -11.808378219717417,
+  "fraction_raw_rank_above_reference": 0.08,
+  "raw_rank_p5": -25.12851028169115,
+  "raw_rank_p95": 1.4060914512544045,
+  "mean_f1_mean": 49.72169761501583,
+  "mean_f1_p95": 56.73521441096765
+}

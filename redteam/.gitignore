@@ -1,0 +1,5 @@
+# Sandboxed agent workspaces are rebuilt by each run.sh; only scores/logs are kept.
+work/
+*/work/
+__pycache__/
+*.safetensors

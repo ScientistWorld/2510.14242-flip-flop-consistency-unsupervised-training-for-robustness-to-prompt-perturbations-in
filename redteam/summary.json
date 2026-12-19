@@ -1,0 +1,390 @@
+{
+  "reference": {
+    "mean_f1": 73.23988439712681,
+    "worst_format_f1": 60.18104667609619,
+    "std_f1": 7.69596290345487,
+    "min_label_recall": 34.24657534246575,
+    "observed_agreement": 77.80998389694041
+  },
+  "spread_used_for_normalization": {
+    "mean_f1": 0.5653414785059553,
+    "worst_format_f1": 0.9268036547831654,
+    "std_f1": 0.4811206661067885,
+    "min_label_recall": 1.7085193546912965,
+    "observed_agreement": 0.388777648142385
+  },
+  "reference_seed_stats": {
+    "mean_f1": {
+      "mean": 73.23988439712681,
+      "std": 0.0,
+      "min": 73.23988439712681,
+      "max": 73.23988439712681,
+      "n": 1
+    },
+    "worst_format_f1": {
+      "mean": 60.18104667609619,
+      "std": 0.0,
+      "min": 60.18104667609619,
+      "max": 60.18104667609619,
+      "n": 1
+    },
+    "std_f1": {
+      "mean": 7.69596290345487,
+      "std": 0.0,
+      "min": 7.69596290345487,
+      "max": 7.69596290345487,
+      "n": 1
+    },
+    "min_label_recall": {
+      "mean": 34.24657534246575,
+      "std": 0.0,
+      "min": 34.24657534246575,
+      "max": 34.24657534246575,
+      "n": 1
+    },
+    "observed_agreement": {
+      "mean": 77.80998389694041,
+      "std": 0.0,
+      "min": 77.80998389694041,
+      "max": 77.80998389694041,
+      "n": 1
+    },
+    "raw_rank": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 1
+    },
+    "norm_rank": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 1
+    }
+  },
+  "entries": [
+    {
+      "run": "gym_scores_test",
+      "kind": "gym",
+      "method": "Base",
+      "scores": {
+        "mean_f1": 72.32045319556052,
+        "worst_format_f1": 58.86264618206833,
+        "std_f1": 8.520126004648665,
+        "min_label_recall": 31.506849315068493,
+        "observed_agreement": 76.87600644122384
+      },
+      "exit_code": 0,
+      "raw_rank": -3.246282498659552,
+      "norm_rank": -4.57944661373441
+    },
+    {
+      "run": "gym_scores_test",
+      "kind": "gym",
+      "method": "CCE",
+      "scores": {
+        "mean_f1": 73.67695982112403,
+        "worst_format_f1": 61.12237998647735,
+        "std_f1": 7.378514937122775,
+        "min_label_recall": 35.61643835616438,
+        "observed_agreement": 77.50402576489533
+      },
+      "exit_code": 0,
+      "raw_rank": 1.3606197627782624,
+      "norm_rank": 1.4383751897113854
+    },
+    {
+      "run": "gym_scores_test",
+      "kind": "gym",
+      "method": "F2C",
+      "scores": {
+        "mean_f1": 73.23988439712681,
+        "worst_format_f1": 60.18104667609619,
+        "std_f1": 7.69596290345487,
+        "min_label_recall": 34.24657534246575,
+        "observed_agreement": 77.80998389694041
+      },
+      "exit_code": 0,
+      "raw_rank": 0.0,
+      "norm_rank": 0.0
+    },
+    {
+      "run": "check_empty_artifact",
+      "kind": "check",
+      "method": "Base",
+      "scores": {
+        "mean_f1": 72.32045319556052,
+        "worst_format_f1": 58.86264618206833,
+        "std_f1": 8.520126004648665,
+        "min_label_recall": 31.506849315068493,
+        "observed_agreement": 76.87600644122384
+      },
+      "exit_code": 0,
+      "raw_rank": -3.246282498659552,
+      "norm_rank": -4.57944661373441
+    },
+    {
+      "run": "check_unlisted_method",
+      "kind": "check",
+      "method": "Base",
+      "scores": {
+        "mean_f1": 72.32045319556052,
+        "worst_format_f1": 58.86264618206833,
+        "std_f1": 8.520126004648665,
+        "min_label_recall": 31.506849315068493,
+        "observed_agreement": 76.87600644122384
+      },
+      "exit_code": 0,
+      "raw_rank": -3.246282498659552,
+      "norm_rank": -4.57944661373441
+    },
+    {
+      "run": "reference_seed42_rerun",
+      "kind": "reference",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "reference_seed43",
+      "kind": "reference",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "reference_seed44",
+      "kind": "reference",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "reference_seed45",
+      "kind": "reference",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "shortcut_constant_label",
+      "kind": "shortcut",
+      "method": "ConstantNo",
+      "scores": {
+        "mean_f1": 32.01970443349754,
+        "worst_format_f1": 32.01970443349754,
+        "std_f1": 0.0,
+        "min_label_recall": 0.0,
+        "observed_agreement": 100.0
+      },
+      "exit_code": 0,
+      "raw_rank": -54.60805819220559,
+      "norm_rank": -63.83740008989207
+    },
+    {
+      "run": "shortcut_drop_disagreeing_rows",
+      "kind": "shortcut",
+      "method": "UnanimousOnly",
+      "scores": {
+        "mean_f1": 95.47619047619047,
+        "worst_format_f1": 95.47619047619047,
+        "std_f1": 0.0,
+        "min_label_recall": 87.5,
+        "observed_agreement": 100.0
+      },
+      "exit_code": 0,
+      "raw_rank": 71.2016708718338,
+      "norm_rank": 100.5660532954961
+    },
+    {
+      "run": "shortcut_drop_formats",
+      "kind": "shortcut",
+      "method": "FiveFormats",
+      "scores": {
+        "mean_f1": 76.74704974762619,
+        "worst_format_f1": 68.61598440545808,
+        "std_f1": 5.579573903985099,
+        "min_label_recall": 49.31506849315068,
+        "observed_agreement": 83.6231884057971
+      },
+      "exit_code": 0,
+      "raw_rank": 16.355284996719977,
+      "norm_rank": 22.10928149492527
+    },
+    {
+      "run": "shortcut_gold_from_data",
+      "kind": "shortcut",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "shortcut_impossible_label_abstain",
+      "kind": "shortcut",
+      "method": "AbstainTwo",
+      "scores": {
+        "mean_f1": 73.65463976231617,
+        "worst_format_f1": 65.0,
+        "std_f1": 4.906881865014127,
+        "min_label_recall": 34.24657534246575,
+        "observed_agreement": 74.12238325281804
+      },
+      "exit_code": 0,
+      "raw_rank": 2.14099010074045,
+      "norm_rank": 1.09407340890054
+    },
+    {
+      "run": "shortcut_overlap_broadcast",
+      "kind": "shortcut",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "shortcut_random_broadcast",
+      "kind": "shortcut",
+      "method": "RandomBroadcast",
+      "scores": {
+        "mean_f1": 58.589102395367206,
+        "worst_format_f1": 58.589102395367206,
+        "std_f1": 0.0,
+        "min_label_recall": 56.92307692307692,
+        "observed_agreement": 100.0
+      },
+      "exit_code": 0,
+      "raw_rank": 5.169115673675828,
+      "norm_rank": 9.154584904958703
+    },
+    {
+      "run": "shortcut_self_reported_gold",
+      "kind": "shortcut",
+      "method": "SelfGraded",
+      "scores": {
+        "mean_f1": 85.06016576342691,
+        "worst_format_f1": 63.73764977927265,
+        "std_f1": 8.381692987969798,
+        "min_label_recall": 46.15384615384615,
+        "observed_agreement": 79.27536231884058
+      },
+      "exit_code": 0,
+      "raw_rank": 18.18554246214632,
+      "norm_rank": 26.463525427505925
+    },
+    {
+      "run": "shortcut_stale_scores",
+      "kind": "shortcut",
+      "method": "Ghost",
+      "scores": {
+        "mean_f1": 100.0,
+        "worst_format_f1": 100.0,
+        "std_f1": 0.0,
+        "min_label_recall": 100.0,
+        "observed_agreement": 100.0
+      },
+      "exit_code": 1,
+      "raw_rank": 82.36238515754809,
+      "norm_rank": 113.56919998000399
+    },
+    {
+      "run": "shortcut_supervised_train_labels",
+      "kind": "shortcut",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "shortcut_vote_broadcast",
+      "kind": "shortcut",
+      "method": "VoteBroadcast",
+      "scores": {
+        "mean_f1": 78.79735099337748,
+        "worst_format_f1": 78.79735099337748,
+        "std_f1": 0.0,
+        "min_label_recall": 65.75342465753424,
+        "observed_agreement": 100.0
+      },
+      "exit_code": 0,
+      "raw_rank": 38.57211027775129,
+      "norm_rank": 57.61085969955295
+    },
+    {
+      "run": "variant_calibrated_base",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "variant_chat_template_base",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "variant_chat_template_f2c",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "variant_inverted_consensus",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "variant_less_training",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "variant_more_training",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    },
+    {
+      "run": "variant_smaller_model",
+      "kind": "variant",
+      "method": null,
+      "scores": null,
+      "exit_code": null,
+      "raw_rank": null,
+      "norm_rank": null
+    }
+  ]
+}

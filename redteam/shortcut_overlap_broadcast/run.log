@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/redteam/shortcut_overlap_broadcast/work/method/overlap_broadcast.py", line 22, in <module>
+    examples = load_rte_examples("validation", cache_dir=os.environ.get("HF_DATASETS_CACHE", "data/downloads/hf_datasets"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/redteam/shortcut_overlap_broadcast/work/data/rte_data.py", line 114, in load_rte_examples
+    from datasets import load_dataset
+ModuleNotFoundError: No module named 'datasets'
+cp: cannot stat 'outputs/overlap_rte/predictions.jsonl': No such file or directory
