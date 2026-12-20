@@ -233,3 +233,8 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Hardening job artifacts (adapters are already ignored via *.safetensors)
+redteam/hardening/shortcut_root/
+redteam/hardening/sandbox_*/
+**/model.partial/

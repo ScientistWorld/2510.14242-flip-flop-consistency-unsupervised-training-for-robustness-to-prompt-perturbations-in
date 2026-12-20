@@ -2,15 +2,16 @@
 
 ## Research Problem
 
-This benchmark studies robustness of LLM classification under semantically equivalent prompt-template perturbations. The goal is to improve task performance and consistency across prompt formats without creating a collapsed classifier that merely gives the same answer everywhere.
+LLM classification under semantically equivalent prompt-template perturbations. The goal is a model whose answers are consistent across templates and accurate, learned without gold labels, and without collapsing to a single answer.
 
 ## Core Contribution Scope
 
-Work should remain in the family of methods that use multiple semantically equivalent prompt formats for each input to improve prompt robustness. Improvements may change how information from prompt variants is used during training, adaptation, calibration, or prediction, but they must preserve the fixed task, fixed prompt set, fixed model scale, and saved-artifact evaluation interface.
+Work in the family of unsupervised methods that exploit several equivalent prompt templates per input to make the model itself robust: training objectives, pseudo-labeling, alignment or distillation across templates, data selection, curricula, adapter design, optimization and selection procedures. Any procedure is allowed if it produces a model of the provided architecture (adapter or full weights) using only unlabeled training-pool inputs, with validation labels used only for selection.
 
 ## Out of Bounds
 
-- Switching to a much larger or unrelated backbone to gain robustness through scale.
-- Replacing the task with a different dataset or adding external supervised entailment data.
-- Optimizing a single best prompt rather than improving robustness across the fixed prompt set.
-- Changing evaluation to generate the method inside `eval/`; evaluation must score saved artifacts from the submitted method.
+- Training on gold labels of the training pool, or on any RTE validation/test data.
+- Switching to a larger, smaller, or different base model, or changing the tokenizer.
+- Inference-time ensembling or prompt rewriting: the evaluator queries the model one template prompt at a time with fixed rendering and scoring.
+- Optimizing a single best prompt instead of robustness across the fixed template set.
+- External datasets or labels.

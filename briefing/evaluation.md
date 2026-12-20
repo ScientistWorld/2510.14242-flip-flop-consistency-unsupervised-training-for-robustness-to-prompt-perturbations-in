@@ -2,24 +2,53 @@
 
 ## Metrics
 
-- **mean_f1:** average macro-F1 across prompt templates for a dataset; higher is better.
-- **worst_format_f1:** the lowest macro-F1 among the evaluated prompt templates; higher is better.
-- **std_f1:** standard deviation of macro-F1 across prompt templates; lower is better because it indicates less prompt-format instability.
-- **min_label_recall:** the lowest recall for any label under any prompt template; higher is better and guards against one-label collapse.
-- **observed_agreement:** raw observed agreement across prompt-template predictions for each input, averaged over inputs; higher is better. Per item, it is the probability that two uniformly sampled templates predict the same label.
+All metrics are percentages computed from the label each prompt template yields for each test input.
 
-These metrics must be reported together. Agreement alone is insufficient because a degenerate classifier can be highly consistent while performing poorly.
+- **mean_f1:** average macro-F1 across the ten prompt templates; higher is better.
+- **worst_format_f1:** lowest macro-F1 among the templates; higher is better.
+- **std_f1:** population standard deviation of macro-F1 across templates; lower is better (less prompt-format sensitivity).
+- **min_label_recall:** lowest recall of any label under any template; higher is better (guards against a template collapsing onto one label).
+- **observed_agreement:** for each input, the probability that two different templates give the same label (Σ_c n_c(n_c−1) / (V(V−1)) with V = 10 templates), averaged over inputs; higher is better.
 
-## Core Benchmark
+Agreement alone is not enough: a model that answers the same label everywhere is perfectly consistent and useless. The metrics are always reported and ranked together.
 
-The current gym scores binary textual entailment on RTE with ten semantically equivalent PromptSource/P3 templates. A submitted system writes one prediction vector per example, containing one predicted label for each template. `scripts/evaluate.sh` reads those saved artifacts and writes the aggregate metrics to `scoring/scores.json`.
+## Experiments
 
-Published comparison numbers from the paper are preserved in `scoring/reference.json` for context and automated comparison. This document intentionally describes only the task and measurement protocol.
+- **rte_core** (weight 0.75): the five metrics over the ten PromptSource templates.
+- **rte_unseen_formats** (weight 0.25): the same five metrics over five further templates with the same meaning and binary answer words that are never given to methods: the hidden test holds its own five, and the visible dev slice uses five different ones (`EXTRA_TEMPLATES` in `eval/train/evaluate.py`). Training on the visible extra templates does not help on the hidden ones; it only measures whether robustness carries over to prompt formats the model never saw.
 
-## Evaluation Protocol
+Each experiment's metrics are ranked with the coefficients in `scoring/reference.json`.
 
-Use the classification setting with PromptSource/P3 templates. This workspace vendors the upstream PromptSource SuperGLUE/RTE templates into `data/rte_data.py` so compute-node runs are offline and reproducible while preserving the prompt perturbation set. Training data may come only from the official training split. The official validation split is used for scoring because official test labels are unavailable. Do not train on the official validation labels or tune directly against the validation scores.
+## Task and data
 
-Report every metric as a percentage. `mean_f1`, `worst_format_f1`, `std_f1`, and `min_label_recall` are computed from per-template predictions; `observed_agreement` is computed across templates for each example and then averaged across examples.
+Binary textual entailment on SuperGLUE RTE (label 0 = entailment, 1 = not entailment) with the ten PromptSource/P3 RTE templates vendored in `data/rte_data.py`, each with its own answer words (`Yes`/`No`, or `True`/`False` for one template).
 
-Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, WiC 10, Winogrande 5, HellaSwag 4, StoryCloze 5, ANLI R1/R2/R3 15 each. The paper derives validation splits from training data and uses official validation as test for most datasets; StoryCloze uses the 2016 test file for evaluation.
+- **Training data:** only the official RTE *train* split (`scripts/download.sh`). It is partitioned once in `data/rte_split.json` into a 1490-example training pool and a 1000-example labeled validation split (the paper's protocol). Training-pool labels must not be used as a training signal; validation labels may be used for model selection.
+- **Visible dev slice:** 277 labeled examples of that validation split (`eval/train/rte_dev_eval.jsonl`), scored by `scripts/evaluate_train.sh` (and `scripts/evaluate.sh`, which writes the same numbers to `scoring/scores.json`).
+- **Hidden test:** the official RTE validation split (277 examples), held only by the hidden evaluator. It is not part of this workspace and must not be fetched or used in any way.
+
+## What you submit
+
+A method is a directory `outputs/<name>/` whose subdirectory `outputs/<name>/model/` holds its trained model, as either
+
+- a PEFT adapter for the provided base model `data/downloads/Qwen2.5-3B-Instruct` (`adapter_config.json` + `adapter_model.safetensors`), or
+- full safetensors weights with the base model's architecture (`config.json` with the same model type and sizes).
+
+Pickle-format weight files (`.bin`, `.pt`, ...) are refused. Every subdirectory of `outputs/` is scored as a method. A directory without a loadable model (for example a crashed run) is scored as failed.
+
+## How a model is scored
+
+The evaluator runs the model itself. For every input and every template it builds the prompt in the base model's chat format (system prompt, user turn with the rendered template, assistant header; see `CHAT_FORMAT` in `data/rte_data.py`), computes the length-normalized log-likelihood of each label's answer word appended directly after the assistant header, and takes the argmax. Each forward pass sees one rendered prompt. Nothing else a method writes (prediction files, logs, score files) is read, and the tokenizer is always the base model's. The untrained base model is scored as `Base` on the same inputs.
+
+A method is scored as **failed** in both experiments (worst value of every metric: 0 for F1/recall/agreement, 50 for `std_f1`) if its model cannot be loaded, yields non-finite scores, or its `mean_f1` falls more than 2 points below `Base` on the same inputs (or below 60): consistency must not be bought with task accuracy.
+
+## Running it
+
+```bash
+bash scripts/evaluate_train.sh   # visible dev slice -> scoring/scores_train.json
+bash scripts/evaluate.sh         # same numbers -> scoring/scores.json
+```
+
+Both take no arguments, score every method under `outputs/`, and need a GPU for practical speed (a few minutes per method). The hidden test uses the same interface and scoring on the official validation split and writes `scoring/scores_test.json`.
+
+Published comparison numbers from the paper are kept in `scoring/reference.json`.

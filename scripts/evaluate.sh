@@ -1,26 +1,13 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Standard evaluation entry point: scores every method under outputs/ on the
+# visible dev slice and writes scoring/scores.json (same numbers and format as
+# scripts/evaluate_train.sh). Self-contained in eval/; never imports method/.
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
+# A method is a directory outputs/<name>/ holding its trained model in
+# outputs/<name>/model/ (PEFT adapter for data/downloads/Qwen2.5-3B-Instruct,
+# or full safetensors weights of the same architecture).
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   bash scripts/evaluate.sh
-#   bash scripts/evaluate.sh --base outputs/base_rte/predictions.jsonl \
-#     --cce outputs/cce_rte/predictions.jsonl \
-#     --f2c outputs/f2c_rte/predictions.jsonl
-#
-# Called from run.sh after training, or independently.
+# Usage: bash scripts/evaluate.sh
 
 set -euo pipefail
 
@@ -28,6 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT"
 
-mkdir -p scoring
+export TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 
-python -m eval.evaluate_rte "$@"
+mkdir -p scoring
+python -m eval.train.evaluate --output scoring/scores.json "$@"

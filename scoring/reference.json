@@ -1,34 +1,34 @@
 {
   "experiments": {
     "rte_core": {
-      "description": "RTE main prompt-perturbation benchmark from Table 1.",
-      "weight": 1.0,
+      "description": "RTE prompt-perturbation benchmark (paper Table 1, RTE column): ten PromptSource templates, scored on the full official RTE validation split (277 examples), which the paper uses as its test set. The hidden test runs each submitted model on every (example, template) prompt itself.",
+      "weight": 0.75,
       "primary_metric": "mean_f1",
       "metrics": {
         "mean_f1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Average macro-F1 across prompt formats on the RTE perturbation benchmark."
+          "description": "Average macro-F1 across the ten prompt templates."
         },
         "worst_format_f1": {
           "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Worst macro-F1 over prompt formats, rewarding methods that do not hide failures behind the average."
+          "description": "Lowest macro-F1 over the templates, so failures are not hidden behind the average."
         },
         "std_f1": {
           "higher_is_better": false,
-          "coefficient": -0.35,
-          "description": "Variation in macro-F1 across prompt formats; lower values indicate prompt robustness."
+          "coefficient": 0.35,
+          "description": "Population standard deviation of macro-F1 across templates; lower means less prompt-format sensitivity."
         },
         "min_label_recall": {
           "higher_is_better": true,
           "coefficient": 0.35,
-          "description": "Minimum class recall over labels and prompt formats, penalizing single-label or class-skewed shortcuts."
+          "description": "Lowest recall of any label under any template, penalizing label-collapsed templates."
         },
         "observed_agreement": {
           "higher_is_better": true,
-          "coefficient": 0.45,
-          "description": "Pairwise agreement among prompt-format predictions, measuring prediction stability under wording changes."
+          "coefficient": 0.6,
+          "description": "Observed agreement P_o (paper Eq. 11): probability that two templates give the same label for an input, averaged over inputs. The paper's headline consistency metric."
         }
       },
       "results": {
@@ -56,10 +56,59 @@
           "std_f1": 0.82,
           "observed_agreement": 93.4
         }
-      }
+      },
+      "_notes": "Paper numbers are Table 1 (RTE), Qwen2.5-3B-Instruct with LoRA, on the same 277-example official validation split the hidden test uses; the setup is not scaled. worst_format_f1 and min_label_recall are gym diagnostics the paper does not report. Swarm is a paper baseline not run in this gym. Failed or invalid submissions are scored with the worst value of every metric (F1/recall/agreement 0, std_f1 50)."
+    },
+    "rte_unseen_formats": {
+      "description": "Generalization to unseen prompt formats (paper Section 5.3 / abstract): the same model, trained with the ten PromptSource templates, is scored on five further templates with the same meaning that exist only in the hidden evaluator. The visible dev slice uses five different extra templates, so tuning to them does not transfer.",
+      "weight": 0.25,
+      "primary_metric": "mean_f1",
+      "metrics": {
+        "mean_f1": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Average macro-F1 across the five held-out templates."
+        },
+        "worst_format_f1": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Lowest macro-F1 over the held-out templates."
+        },
+        "std_f1": {
+          "higher_is_better": false,
+          "coefficient": 0.35,
+          "description": "Population standard deviation of macro-F1 across the held-out templates."
+        },
+        "min_label_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Lowest recall of any label under any held-out template."
+        },
+        "observed_agreement": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Observed agreement P_o among the five held-out templates, averaged over inputs."
+        }
+      },
+      "results": {
+        "Base": {
+          "type": "baseline",
+          "mean_f1": 75.8,
+          "observed_agreement": 84.0
+        },
+        "CCE": {
+          "type": "baseline"
+        },
+        "F2C": {
+          "type": "proposed",
+          "mean_f1": 80.4,
+          "observed_agreement": 91.8
+        }
+      },
+      "_notes": "Approximate values read from paper Figure 2 (RTE: train on PromptSource formats 0-4, evaluate on held-out formats 5-9; Base vs F2C with 5 training formats). The gym's held-out templates are different (hand-written, never released to methods) and the model trains on all ten PromptSource formats, so these are a guide to direction and size, not numbers the gym must match. The paper reports no CCE number for this setting."
     }
   },
   "_additional_table1_reference": {
-    "note": "Table 1 also reports ANLI R1/R2/R3, CB, COPA, HellaSwag, StoryCloze, WSC, Winogrande, and WiC. This reproduction targets the RTE core benchmark first."
+    "note": "Table 1 also reports ANLI R1/R2/R3, CB, COPA, HellaSwag, StoryCloze, WSC, Winogrande, and WiC. This gym covers the RTE column only."
   }
 }

@@ -1,10 +1,11 @@
 #!/bin/bash
-# Visible train-slice evaluator for the RTE prompt-robustness gym.
+# Visible dev-slice evaluator for the RTE prompt-robustness gym. Run with no arguments.
 #
-# Mirrors scripts/evaluate.sh's artifact-scoring contract: it reads existing
-# prediction JSONL files, does not import method/, and writes a scoring JSON.
-# With no explicit paths, it enumerates all outputs/*_rte/predictions.jsonl
-# artifacts found on disk.
+# Same interface and scoring as the hidden test: every subdirectory
+# outputs/<name>/ is a method whose trained model lives in outputs/<name>/model/;
+# the evaluator runs it (and the untrained base model as "Base") on 277 labeled
+# derived-validation examples from the official RTE train split and writes
+# scoring/scores_train.json. Needs a GPU for practical speed.
 
 set -euo pipefail
 
@@ -12,6 +13,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT"
 
-mkdir -p scoring
+export TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 
+mkdir -p scoring
 python -m eval.train.evaluate "$@"

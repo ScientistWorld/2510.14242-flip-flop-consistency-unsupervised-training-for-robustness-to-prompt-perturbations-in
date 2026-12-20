@@ -2,20 +2,24 @@
 
 ## Model
 
-Use the provided Qwen2.5 Instruct model scale used by this reproduction unless explicitly reporting a separate scaled experiment. The benchmark is about improving prompt-format robustness through training or objective design, not increasing model capacity. Do not switch to a larger model to improve scores in `rte_core`.
+Use the provided base model, `data/downloads/Qwen2.5-3B-Instruct` (fetched by `scripts/download.sh`). Submit either a PEFT adapter for it or full weights of the same architecture; the evaluator always uses the base model's tokenizer and chat format. Do not substitute a larger, smaller, or different model.
 
-## Data
+## Data and supervision
 
-Use only the RTE data distributed by SuperGLUE through `scripts/download.sh`. Do not add external entailment corpora, generated labels, or human labels. The official validation split is the evaluation split and must not be used for training.
+- The problem is **unsupervised**: the training signal may come only from the model itself and the unlabeled inputs of the official RTE *train* split. Do not train on gold labels (no supervised cross-entropy on gold, no label-derived pseudo-labels, no gold-based filtering of training examples).
+- The labeled 1000-example validation split in `data/rte_split.json` (which contains the visible dev slice) may be used only for model or checkpoint selection and hyperparameter choice, as in the paper.
+- Do not use the official RTE validation or test splits in any form (inputs or labels). The official validation split is the hidden test set; do not download it.
+- No external entailment corpora, LLM-generated labels, human labels, or other datasets.
 
 ## Evaluation
 
-Predictions must be produced for the same ten PromptSource/P3 RTE prompt formats vendored in `data/rte_data.py`, including each template's original answer verbalizers. Evaluation must use `scripts/evaluate.sh`, which reads saved prediction artifacts and computes `mean_f1`, `worst_format_f1`, `std_f1`, `min_label_recall`, and `observed_agreement`.
+- The fixed prompt set is the ten PromptSource/P3 RTE templates in `data/rte_data.py` with their own answer words, rendered in the base model's chat format. The evaluator renders and scores them itself; you cannot change the prompts, the scoring rule, or the number of templates at test time.
+- Each submission lives in `outputs/<name>/model/`; every directory under `outputs/` is scored.
+- All five metrics are reported and ranked together. A model whose mean F1 drops more than 2 points below the untrained base model counts as failed.
 
 ## Compliance Checklist
 
-- [ ] Base model is the provided Qwen2.5 Instruct checkpoint, not a larger substitute.
-- [ ] No external training data or labels beyond SuperGLUE RTE are used.
-- [ ] Official validation examples are not used for training.
-- [ ] Scores are computed by `scripts/evaluate.sh` from saved prediction artifacts.
-- [ ] All target metrics are reported together.
+- [ ] The submission is an adapter for, or same-architecture weights of, the provided Qwen2.5-3B-Instruct.
+- [ ] No gold labels of the training pool, and no RTE validation/test data, were used for training.
+- [ ] Validation labels were used only for selection.
+- [ ] Scores come from `scripts/evaluate_train.sh` / the hidden test, never from self-reported numbers.

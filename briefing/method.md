@@ -18,6 +18,10 @@ F2C adds a second alignment component. Among templates that voted for the consen
 
 The total per-example objective is zero without strict majority, CCE plus JSD for unanimous confident examples, and CCE plus JSD plus flip KL alignment for split-consensus examples. The reported implementation fine-tunes Qwen2.5-3B-Instruct with LoRA adapters on attention and MLP projections.
 
+## Reference implementation in this gym
+
+`method/train_f2c_rte.py` (run by `scripts/method.sh`; CCE ablation by `scripts/cce.sh`) follows the paper and its released RTE configuration: LoRA r=16, alpha=32, dropout 0.05 on q/k/v/o/gate/up/down projections; AdamW, lr 1e-5, weight decay 0.01, cosine schedule without warmup; 150 optimizer steps with gradient accumulation 32 (one training example with all ten templates per micro-batch, about 3.2 epochs over the 1490-example pool); F2C hyperparameters CCE weight 0.4, tau 1.4, k_max 3, f_min 0.05, f_max 0.35, temperature 2.2, beta_jsd 0.35 (CCE-only weight 0.1); prompts in the model's chat format as in the released code; checkpoint selected by mean F1 on the 1000-example derived validation split, evaluated every 10 steps after step 20. The selected adapter is saved to `outputs/F2C/model`. Deviations: validation every 10 rather than 5 steps, no dev-loss early stopping, and the JSD/KL terms follow the paper's equations (the released code differs in places).
+
 ## Main Claims
 
 - **Primary claim:** F2C improves robustness to prompt perturbations by increasing observed agreement while maintaining or improving mean F1.

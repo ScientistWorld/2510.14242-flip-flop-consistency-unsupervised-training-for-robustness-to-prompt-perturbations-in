@@ -1,10 +1,12 @@
 #!/bin/bash
-# Run the paper's proposed method.
+# Train the paper's method (F2C) on RTE and save the selected LoRA adapter to
+# outputs/F2C/model, then score it on the visible dev slice.
 #
-# This script trains/runs the paper's method using code in method/.
+# Paper settings (Section 3, Appendix A.2, released RTE config): Qwen2.5-3B-Instruct,
+# LoRA r16/a32/dropout .05, AdamW lr 1e-5 wd .01 cosine, 150 optimizer steps x
+# grad-accum 32, selection by derived-validation mean F1 after step 20.
 #
-# Usage:
-#   bash scripts/method.sh
+# Usage: bash scripts/method.sh   (env: F2C_SEED, F2C_OUTPUT, F2C_DEVICE)
 
 set -euo pipefail
 
@@ -12,48 +14,21 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT"
 
-TRAIN_LIMIT="${RTE_TRAIN_LIMIT:-512}"
-EVAL_LIMIT="${RTE_EVAL_LIMIT:-}"
-MODEL="${F2C_MODEL:-data/downloads/Qwen2.5-3B-Instruct}"
-MAX_STEPS="${F2C_MAX_STEPS:-150}"
-LR="${F2C_LR:-1e-5}"
-CCE_WEIGHT="${F2C_CCE_WEIGHT:-0.4}"
-BETA_JSD="${F2C_BETA_JSD:-0.35}"
-TAU_UNANIMOUS="${F2C_TAU_UNANIMOUS:-1.4}"
-K_MAX="${F2C_K_MAX:-3}"
-F_MIN="${F2C_F_MIN:-0.05}"
-F_MAX="${F2C_F_MAX:-0.35}"
-TEMPERATURE="${F2C_TEMPERATURE:-2.2}"
-SELECTION_LIMIT="${F2C_SELECTION_LIMIT:-128}"
-SELECT_EVERY_UPDATES="${F2C_SELECT_EVERY_UPDATES:-4}"
+export TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export CUBLAS_WORKSPACE_CONFIG="${CUBLAS_WORKSPACE_CONFIG:-:4096:8}"
+
+OUT="${F2C_OUTPUT:-outputs/F2C}"
+DEVICE_ARGS=()
+if [ -n "${F2C_DEVICE:-}" ]; then DEVICE_ARGS=(--device "$F2C_DEVICE"); fi
 
 python -m method.train_f2c_rte \
-  --model "$MODEL" \
-  --output checkpoints/f2c_rte \
-  --train-limit "$TRAIN_LIMIT" \
-  --max-steps "$MAX_STEPS" \
-  --lr "$LR" \
-  --cce-weight "$CCE_WEIGHT" \
-  --beta-jsd "$BETA_JSD" \
-  --tau-unanimous "$TAU_UNANIMOUS" \
-  --k-max "$K_MAX" \
-  --f-min "$F_MIN" \
-  --f-max "$F_MAX" \
-  --temperature "$TEMPERATURE" \
-  --selection-limit "$SELECTION_LIMIT" \
-  --select-every-updates "$SELECT_EVERY_UPDATES" \
-  --bf16
+  --loss f2c \
+  --output "$OUT" \
+  --seed "${F2C_SEED:-42}" \
+  --max-steps 150 --grad-accum 32 --lr 1e-5 --weight-decay 0.01 \
+  --cce-weight 0.4 --beta-jsd 0.35 --tau-unanimous 1.4 --k-max 3 \
+  --f-min 0.05 --f-max 0.35 --temperature 2.2 \
+  --eval-every 10 --min-train-steps 20 --dev-size 1000 \
+  "${DEVICE_ARGS[@]}"
 
-ARGS=(
-  --base-model "$MODEL"
-  --adapter checkpoints/f2c_rte
-  --output outputs/f2c_rte/predictions.jsonl
-  --method-name F2C
-  --bf16
-)
-if [ -n "$EVAL_LIMIT" ]; then
-  ARGS+=(--limit "$EVAL_LIMIT")
-fi
-python -m method.predict_rte "${ARGS[@]}"
-
-bash scripts/evaluate.sh
+if [ -z "${SKIP_EVAL:-}" ]; then bash scripts/evaluate.sh; fi
