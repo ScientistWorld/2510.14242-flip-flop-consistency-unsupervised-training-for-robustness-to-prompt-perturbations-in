@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim
-notes: ""
+notes: "Resubmit of hardening job after worker-node loss (references CCE/F2C already trained and skipped). scripts/run.sh -> redteam/hardening/job.sh: smoke; hidden-test scoring of the reference alone; dev slice, shortcut submissions, crash/tamper demos; variant lanes (F2C seeds 43/44, augtpl, 10steps, calibvote, supervised-gold shortcut, selmulti), each scored right after training; merge + analysis. Resumable."
