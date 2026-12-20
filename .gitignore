@@ -238,3 +238,5 @@ core.[0-9]*
 redteam/hardening/shortcut_root/
 redteam/hardening/sandbox_*/
 **/model.partial/
+redteam/hardening/runs/*/model/
+redteam/hardening/evalroots/

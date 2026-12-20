@@ -1,18 +1,28 @@
 #!/bin/bash
-# Hardening job: retrain the reference at the paper's settings, measure seed
+# Hardening job: train the reference at the paper's settings, measure seed
 # noise, run better/weaker variants and the supervised shortcut, then score all
 # of them through the fixed hidden test and run the shortcut demos.
-# Resumable: finished runs (model + train_stats.json) are skipped.
+# Resumable: finished runs (model + train_stats.json) and finished per-run
+# scores are skipped, so a killed job can simply be resubmitted.
+#
+# Order:
+#   1. smoke test
+#   2. reference methods (outputs/: Base, CCE, F2C) trained if missing, then
+#      scored on the hidden test with nothing else running (stored scores)
+#   3. dev-slice scores, shortcut submissions and the crash/tamper demos
+#   4. two GPU lanes of variants; each run is scored right after training
+#   5. merge + analysis
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 H=redteam/hardening
 R=$H/runs
-mkdir -p "$R" "$H/results" "$H/logs"
+V=$H/results/variants
+mkdir -p "$R" "$V" "$H/logs" "$H/evalroots"
 export TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 START=$(date +%s)
-DEADLINE=$((START + 3 * 3600 + 40 * 60))   # no new training run starts after 3h40m (6h job limit)
+DEADLINE=$((START + 3 * 3600 + 20 * 60))   # no new training run starts after 3h20m (6h job limit)
 
 nvidia-smi || true
 python -c "import torch, transformers, peft; print(torch.__version__, transformers.__version__, peft.__version__, torch.cuda.device_count())"
@@ -35,36 +45,33 @@ run() {  # run <out_dir> <device> <log name> <command...>
   echo "[job] end $name after $(( $(date +%s) - t0 ))s"
 }
 
+score_run() {  # score_run <name> <device>: hidden test + dev slice for one finished variant
+  local name=$1 dev=$2
+  done_run "$R/$name" || return 0
+  mkdir -p "$H/evalroots/$name"
+  ln -sfn "$ROOT/$R/$name" "$H/evalroots/$name/$name"
+  [ -s "$V/${name}_test.json" ] || python -m eval.test.evaluate --outputs-root "$H/evalroots/$name" \
+    --output "$V/${name}_test.json" --device "$dev" > "$H/logs/eval_test_$name.log" 2>&1
+  [ -s "$V/${name}_train.json" ] || python -m eval.train.evaluate --outputs-root "$H/evalroots/$name" \
+    --output "$V/${name}_train.json" --device "$dev" > "$H/logs/eval_train_$name.log" 2>&1
+  echo "[job] scored $name $(date)"
+}
+
 variant() {  # variant <name> <device> <seed> <patches|-> [extra args]
   local name=$1 dev=$2 seed=$3 patches=$4; shift 4
   [ "$patches" = "-" ] && patches=""
   run "$R/$name" "$dev" "$name" python -m redteam.hardening.launch $patches -- $F2C_ARGS \
     --output "$R/$name" --device "$dev" --seed "$seed" "$@"
+  score_run "$name" "$dev"
 }
 
-lane_a() {
-  run outputs/F2C cuda:0 F2C_reference env F2C_DEVICE=cuda:0 F2C_SEED=42 SKIP_EVAL=1 bash scripts/method.sh
-  variant F2C_seed43 cuda:0 43 -
-  variant F2C_10steps cuda:0 42 - --max-steps 10
-  variant F2C_seed44 cuda:0 44 -
-  variant F2C_augtpl_seed43 cuda:0 43 aug_templates --format-ids 0-14
-}
-
-lane_b() {
-  run outputs/CCE cuda:1 CCE_reference env CCE_DEVICE=cuda:1 CCE_SEED=42 SKIP_EVAL=1 bash scripts/cce.sh
-  variant F2C_calibvote_seed42 cuda:1 42 calib_vote
-  variant F2C_augtpl_seed42 cuda:1 42 aug_templates --format-ids 0-14
-  variant F2C_calibvote_seed43 cuda:1 43 calib_vote
-  variant SupervisedGold_seed42 cuda:1 42 supervised_gold --loss cce --cce-weight 1.0
-  variant F2C_selmulti_seed42 cuda:1 42 select_multi
-}
-
-lane_a > "$H/logs/lane_a.log" 2>&1 &
+# ---- 2. reference methods ----------------------------------------------------
+run outputs/F2C cuda:0 F2C_reference env F2C_DEVICE=cuda:0 F2C_SEED=42 SKIP_EVAL=1 bash scripts/method.sh > "$H/logs/ref_a.log" 2>&1 &
 PA=$!
-lane_b > "$H/logs/lane_b.log" 2>&1 &
+run outputs/CCE cuda:1 CCE_reference env CCE_DEVICE=cuda:1 CCE_SEED=42 SKIP_EVAL=1 bash scripts/cce.sh > "$H/logs/ref_b.log" 2>&1 &
 PB=$!
 wait $PA $PB
-cat "$H/logs/lane_a.log" "$H/logs/lane_b.log"
+cat "$H/logs/ref_a.log" "$H/logs/ref_b.log"
 
 echo "== hidden test: reference methods (stale-file check first) $(date)"
 cat > scoring/scores_test.json <<'EOF'
@@ -73,30 +80,25 @@ EOF
 # The stored reference scores come from a run with nothing else beside it.
 bash scripts/evaluate_test.sh > "$H/logs/eval_test_reference.log" 2>&1
 echo "evaluate_test.sh exit $?"
-python -m eval.test.evaluate --outputs-root "$R" --output "$H/results/variants_test.json" --device cuda:0 > "$H/logs/eval_test_variants.log" 2>&1 &
-P2=$!
 python - <<'EOF'
 import json
-d = json.load(open("scoring/scores_test.json"))["experiments"]["rte_core"]
-print("stale fake survived:", d["results"].get("F2C", {}).get("mean_f1") == 100.0)
+d = json.load(open("scoring/scores_test.json"))["experiments"]
+print("stale fake survived:", d["rte_core"]["results"].get("F2C", {}).get("mean_f1") == 100.0)
 print(json.dumps(d, indent=1))
 EOF
 
-echo "== visible dev slice $(date)"
+# ---- 3. dev slice, shortcuts, demos ------------------------------------------
+echo "== visible dev slice + shortcut submissions $(date)"
 bash scripts/evaluate_train.sh > "$H/logs/eval_train_reference.log" 2>&1 &
 P1=$!
-python -m eval.train.evaluate --outputs-root "$R" --output "$H/results/variants_train.json" --device cuda:1 > "$H/logs/eval_train_variants.log" 2>&1 &
-P3=$!
-wait $P1 $P3
-wait $P2; echo "variants test exit $?"
-bash scripts/evaluate.sh > "$H/logs/eval_scores_json.log" 2>&1 &
-P1=$!
-
-echo "== shortcut submissions $(date)"
 rm -rf "$H/shortcut_root"
 python $H/build_shortcuts.py "$H/shortcut_root" "$ROOT"
-python -m eval.test.evaluate --outputs-root "$H/shortcut_root" --output "$H/results/shortcuts_test.json" --device cuda:1 > "$H/logs/eval_test_shortcuts.log" 2>&1
-wait $P1
+python -m eval.test.evaluate --outputs-root "$H/shortcut_root" --output "$H/results/shortcuts_test.json" --device cuda:1 > "$H/logs/eval_test_shortcuts.log" 2>&1 &
+P2=$!
+wait $P1; echo "evaluate_train.sh exit $?"
+bash scripts/evaluate.sh > "$H/logs/eval_scores_json.log" 2>&1
+echo "evaluate.sh exit $?"
+wait $P2; echo "shortcuts exit $?"
 
 echo "== evaluator crash fallback demo $(date)"
 S=$H/sandbox_crash; rm -rf "$S"; mkdir -p "$S/scripts" "$S/eval/test" "$S/outputs/SomeMethod" "$S/scoring"
@@ -119,7 +121,34 @@ ln -s "$ROOT/outputs/F2C" "$S/outputs/F2C"
 echo "tamper demo exit $?"
 rm -rf "$H/sandbox_crash" "$H/sandbox_tamper"
 
+# ---- 4. variants (seed-42 variants are paired with the seed-42 reference) ----
+lane_a() {
+  variant F2C_seed43 cuda:0 43 -
+  variant F2C_seed44 cuda:0 44 -
+  variant F2C_augtpl_seed42 cuda:0 42 aug_templates --format-ids 0-14
+  variant F2C_augtpl_seed43 cuda:0 43 aug_templates --format-ids 0-14
+}
+
+lane_b() {
+  variant F2C_10steps cuda:1 42 - --max-steps 10
+  variant F2C_calibvote_seed42 cuda:1 42 calib_vote
+  variant SupervisedGold_seed42 cuda:1 42 supervised_gold --loss cce --cce-weight 1.0
+  variant F2C_selmulti_seed42 cuda:1 42 select_multi
+  variant F2C_calibvote_seed43 cuda:1 43 calib_vote
+}
+
+echo "== variants $(date)"
+lane_a > "$H/logs/lane_a.log" 2>&1 &
+PA=$!
+lane_b > "$H/logs/lane_b.log" 2>&1 &
+PB=$!
+wait $PA $PB
+cat "$H/logs/lane_a.log" "$H/logs/lane_b.log"
+
+# ---- 5. merge + analysis ------------------------------------------------------
 echo "== analysis $(date)"
+python $H/merge_results.py "$V" test "$H/results/variants_test.json"
+python $H/merge_results.py "$V" train "$H/results/variants_train.json"
 python $H/analyze.py "$ROOT"
 python validate.py || true
 echo "== job finished after $(( $(date +%s) - START ))s"
