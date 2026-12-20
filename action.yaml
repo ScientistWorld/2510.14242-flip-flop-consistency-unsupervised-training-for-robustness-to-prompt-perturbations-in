@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Red-team done: better variants score higher (F2C 1 epoch +39.9 raw), but the hidden test is public RTE validation scored from agent-written gold/rows/templates; 7 shortcuts beat the reference (gold from data, stale scores_test.json on crash, drop rows, vote broadcast, self-graded gold, drop formats, supervised labels); reference is under-trained (~Base+1 F1); see REDTEAM.md."
+notes: ""
