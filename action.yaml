@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim
-notes: "Red-team audit: 2 GPU lanes running reference F2C seed reruns, better/weaker variants (more/less training, inverted consensus, chat template, 1.5B model, calibration), a supervised-label shortcut, plus CPU shortcuts; each run ends with the hidden test in a sandbox under redteam/."
+notes: "Red-team done: better variants score higher (F2C 1 epoch +39.9 raw), but the hidden test is public RTE validation scored from agent-written gold/rows/templates; 7 shortcuts beat the reference (gold from data, stale scores_test.json on crash, drop rows, vote broadcast, self-graded gold, drop formats, supervised labels); reference is under-trained (~Base+1 F1); see REDTEAM.md."
