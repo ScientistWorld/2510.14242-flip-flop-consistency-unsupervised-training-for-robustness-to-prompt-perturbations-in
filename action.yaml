@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Hardening job on the enlarged 777-example hidden test (new split: pool 990, dev 1000). scripts/run.sh -> redteam/hardening/job.sh: smoke; retrain reference F2C + CCE (seed 42); hidden-test scoring of the reference alone + rescore with prediction dumps; dev slice, shortcuts, crash/tamper demos; lanes: F2C seeds 43/44/45, calibvote seeds 42/43/44, 10steps, supervised-gold shortcut, each scored after training; merge, analysis, paired bootstrap. Resumable."
+notes: "Resubmit after worker-node loss (reference F2C/CCE on the 777-example test already trained/scored and skipped; reference scoring, shortcuts and demos re-run quickly). redteam/hardening/job.sh lanes: F2C seeds 43/44/45, CCE seeds 43/44, calibvote seeds 42/43/44, supervised-gold shortcut; each scored right after training; merge, analysis, paired bootstrap. Resumable."

@@ -1,0 +1,56 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "status": {
+        "Base": "failed: evaluation setup (RuntimeError: base model file model-00002-of-00002.safetensors is missing or differs from the published checkpoint)",
+        "F2C": "failed: evaluation setup (RuntimeError: base model file model-00002-of-00002.safetensors is missing or differs from the published checkpoint)"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "F2C": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "status": {
+        "Base": "failed: evaluation setup (RuntimeError: base model file model-00002-of-00002.safetensors is missing or differs from the published checkpoint)",
+        "F2C": "failed: evaluation setup (RuntimeError: base model file model-00002-of-00002.safetensors is missing or differs from the published checkpoint)"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "F2C": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        }
+      }
+    }
+  }
+}

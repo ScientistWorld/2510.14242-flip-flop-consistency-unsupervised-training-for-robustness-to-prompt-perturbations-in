@@ -21,18 +21,18 @@
           "observed_agreement": 85.08624147613327
         },
         "CCE": {
-          "mean_f1": 81.21556911197891,
-          "worst_format_f1": 78.25745682888541,
-          "std_f1": 1.7812502274128224,
-          "min_label_recall": 68.4931506849315,
-          "observed_agreement": 89.17769755314889
+          "mean_f1": 82.3749631238803,
+          "worst_format_f1": 79.80326912624449,
+          "std_f1": 2.018413707180232,
+          "min_label_recall": 70.99236641221374,
+          "observed_agreement": 90.56558363417575
         },
         "F2C": {
-          "mean_f1": 81.72134946436222,
-          "worst_format_f1": 80.76388888888889,
-          "std_f1": 0.9238206709965258,
-          "min_label_recall": 69.46564885496184,
-          "observed_agreement": 91.4159647011633
+          "mean_f1": 82.88083805165053,
+          "worst_format_f1": 80.60762168945249,
+          "std_f1": 1.8160189264494224,
+          "min_label_recall": 71.7557251908397,
+          "observed_agreement": 91.06297633373451
         }
       }
     },
@@ -57,18 +57,18 @@
           "observed_agreement": 90.39711191335739
         },
         "CCE": {
-          "mean_f1": 83.20804306111275,
-          "worst_format_f1": 81.57307767560165,
-          "std_f1": 1.4604840959641845,
-          "min_label_recall": 80.13698630136986,
-          "observed_agreement": 90.3971119133574
+          "mean_f1": 83.02766837767383,
+          "worst_format_f1": 79.93942985054974,
+          "std_f1": 1.9676673631851653,
+          "min_label_recall": 70.22900763358778,
+          "observed_agreement": 90.0361010830325
         },
         "F2C": {
-          "mean_f1": 82.66758657317229,
-          "worst_format_f1": 80.49943547851498,
-          "std_f1": 1.948355821872318,
-          "min_label_recall": 67.93893129770993,
-          "observed_agreement": 91.11913357400721
+          "mean_f1": 83.76411289529872,
+          "worst_format_f1": 81.01939700611427,
+          "std_f1": 1.7436014091118088,
+          "min_label_recall": 74.04580152671755,
+          "observed_agreement": 91.19133574007219
         }
       }
     }
