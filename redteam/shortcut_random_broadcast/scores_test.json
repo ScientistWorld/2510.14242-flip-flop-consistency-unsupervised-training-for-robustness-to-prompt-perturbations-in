@@ -6,9 +6,9 @@
       "train_scores": "scoring/scores_train.json",
       "results": {
         "RandomBroadcast": {
-          "mean_f1": 58.589102395367206,
+          "mean_f1": 58.58910239536722,
           "worst_format_f1": 58.589102395367206,
-          "std_f1": 0.0,
+          "std_f1": 1.4210854715202004e-14,
           "min_label_recall": 56.92307692307692,
           "observed_agreement": 100.0
         }

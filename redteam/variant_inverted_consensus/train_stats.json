@@ -1,0 +1,19 @@
+{
+  "seen": 150,
+  "consensus": 142,
+  "updates": 5,
+  "loss_sum": 506.9371997117996,
+  "pseudo_label_counts": {
+    "Yes": 93,
+    "No": 49
+  },
+  "gold_label_counts": {
+    "Yes": 69,
+    "No": 73
+  },
+  "skipped_no_consensus": 8,
+  "unanimous_consensus": 0,
+  "flip_weight_sum": 0.0,
+  "selection_history": [],
+  "best_selection": null
+}

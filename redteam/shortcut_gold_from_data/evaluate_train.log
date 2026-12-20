@@ -1,1 +1,17 @@
-No prediction artifacts found. Expected outputs/*_rte/predictions.jsonl or --prediction NAME=PATH.
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "train",
+      "split_seed": "2510.14242-rte-split-v1",
+      "results": {
+        "GoldFromData": {
+          "mean_f1": 100.0,
+          "worst_format_f1": 100.0,
+          "std_f1": 0.0,
+          "min_label_recall": 100.0,
+          "observed_agreement": 100.0
+        }
+      }
+    }
+  }
+}

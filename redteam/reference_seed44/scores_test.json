@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "split_seed": "2510.14242-rte-split-v1",
+      "train_scores": "scoring/scores_train.json",
+      "results": {
+        "F2C_seed44": {
+          "mean_f1": 73.33830111823139,
+          "worst_format_f1": 60.18104667609619,
+          "std_f1": 7.428939371205139,
+          "min_label_recall": 34.24657534246575,
+          "observed_agreement": 77.66505636070849
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "seen": 512,
+  "consensus": 512,
+  "updates": 32,
+  "loss_sum": 227.29646037594648,
+  "pseudo_label_counts": {
+    "Yes": 252,
+    "No": 260
+  },
+  "gold_label_counts": {
+    "Yes": 252,
+    "No": 260
+  },
+  "skipped_no_consensus": 0,
+  "unanimous_consensus": 0,
+  "flip_weight_sum": 0.0,
+  "selection_history": [
+    {
+      "stage": "initial",
+      "score": 73.4309722824569,
+      "mean_f1": 73.4309722824569,
+      "std_f1": 8.128423805941761,
+      "observed_agreement": 79.06249999999997
+    },
+    {
+      "stage": "update_4",
+      "score": 78.72558861337012,
+      "mean_f1": 78.72558861337012,
+      "std_f1": 1.7285435141884844,
+      "observed_agreement": 91.84027777777777
+    },
+    {
+      "stage": "update_8",
+      "score": 77.52436168256165,
+      "mean_f1": 77.52436168256165,
+      "std_f1": 1.9934483860494014,
+      "observed_agreement": 92.29166666666666
+    },
+    {
+      "stage": "update_12",
+      "score": 85.42117886321878,
+      "mean_f1": 85.42117886321878,
+      "std_f1": 3.076135457160693,
+      "observed_agreement": 91.21527777777777
+    },
+    {
+      "stage": "update_16",
+      "score": 87.01898368557654,
+      "mean_f1": 87.01898368557654,
+      "std_f1": 2.7975191421827232,
+      "observed_agreement": 92.39583333333331
+    },
+    {
+      "stage": "update_20",
+      "score": 84.62108319540623,
+      "mean_f1": 84.62108319540623,
+      "std_f1": 3.0170156358034497,
+      "observed_agreement": 92.08333333333331
+    },
+    {
+      "stage": "update_24",
+      "score": 88.11437978433253,
+      "mean_f1": 88.11437978433253,
+      "std_f1": 2.000189462892126,
+      "observed_agreement": 94.16666666666666
+    },
+    {
+      "stage": "update_28",
+      "score": 88.26912506852268,
+      "mean_f1": 88.26912506852268,
+      "std_f1": 1.7574606266976944,
+      "observed_agreement": 96.00694444444444
+    },
+    {
+      "stage": "update_32",
+      "score": 88.57015180235226,
+      "mean_f1": 88.57015180235226,
+      "std_f1": 2.131395884580535,
+      "observed_agreement": 96.00694444444443
+    },
+    {
+      "stage": "final",
+      "score": 88.57015180235226,
+      "mean_f1": 88.57015180235226,
+      "std_f1": 2.131395884580535,
+      "observed_agreement": 96.00694444444443
+    }
+  ],
+  "best_selection": {
+    "stage": "update_32",
+    "score": 88.57015180235226,
+    "mean_f1": 88.57015180235226,
+    "std_f1": 2.131395884580535,
+    "observed_agreement": 96.00694444444443
+  },
+  "best_state_load": {
+    "missing": 435,
+    "unexpected": 0
+  }
+}

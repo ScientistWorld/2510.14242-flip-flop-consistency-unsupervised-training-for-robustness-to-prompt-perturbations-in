@@ -6,11 +6,11 @@
       "train_scores": "scoring/scores_train.json",
       "results": {
         "Base": {
-          "mean_f1": 72.32045319556052,
+          "mean_f1": 72.32045319556053,
           "worst_format_f1": 58.86264618206833,
           "std_f1": 8.520126004648665,
           "min_label_recall": 31.506849315068493,
-          "observed_agreement": 76.87600644122384
+          "observed_agreement": 76.8760064412238
         }
       }
     }

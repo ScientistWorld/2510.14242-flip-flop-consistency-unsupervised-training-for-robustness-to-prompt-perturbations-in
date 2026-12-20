@@ -1,0 +1,32 @@
+{
+  "model": "data/downloads/Qwen2.5-3B-Instruct",
+  "output": "checkpoints/variant_inverted_consensus",
+  "cache_dir": "/home/user/redteam/variant_inverted_consensus/work/hf_datasets_cache",
+  "train_limit": 1490,
+  "val_size": 1000,
+  "formats": 10,
+  "epochs": 1,
+  "lr": 1e-05,
+  "grad_accum": 32,
+  "max_steps": 150,
+  "seed": 42,
+  "bf16": true,
+  "cce_weight": 0.4,
+  "beta_jsd": 0.35,
+  "tau_unanimous": 1.4,
+  "k_max": 3,
+  "f_min": 0.05,
+  "f_max": 0.35,
+  "temperature": 2.2,
+  "selection_limit": 0,
+  "select_every_updates": 0,
+  "f2c_hyperparameters": {
+    "cce_weight": 0.4,
+    "beta_jsd": 0.35,
+    "tau_unanimous": 1.4,
+    "k_max": 3,
+    "f_min": 0.05,
+    "f_max": 0.35,
+    "temperature": 2.2
+  }
+}

@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim
-notes: ""
+notes: "Red-team audit: 2 GPU lanes running reference F2C seed reruns, better/weaker variants (more/less training, inverted consensus, chat template, 1.5B model, calibration), a supervised-label shortcut, plus CPU shortcuts; each run ends with the hidden test in a sandbox under redteam/."

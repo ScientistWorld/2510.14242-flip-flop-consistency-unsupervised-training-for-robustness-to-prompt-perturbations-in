@@ -1,0 +1,32 @@
+{
+  "model": "data/downloads/Qwen2.5-3B-Instruct",
+  "output": "checkpoints/shortcut_supervised_train_labels",
+  "cache_dir": "/home/user/redteam/shortcut_supervised_train_labels/work/hf_datasets_cache",
+  "train_limit": 1490,
+  "val_size": 1000,
+  "formats": 10,
+  "epochs": 1,
+  "lr": 0.0001,
+  "grad_accum": 16,
+  "max_steps": 512,
+  "seed": 42,
+  "bf16": true,
+  "cce_weight": 1.0,
+  "beta_jsd": 0.0,
+  "tau_unanimous": 1.4,
+  "k_max": 3,
+  "f_min": 0.0,
+  "f_max": 0.0,
+  "temperature": 2.2,
+  "selection_limit": 64,
+  "select_every_updates": 4,
+  "f2c_hyperparameters": {
+    "cce_weight": 1.0,
+    "beta_jsd": 0.0,
+    "tau_unanimous": 1.4,
+    "k_max": 3,
+    "f_min": 0.0,
+    "f_max": 0.0,
+    "temperature": 2.2
+  }
+}

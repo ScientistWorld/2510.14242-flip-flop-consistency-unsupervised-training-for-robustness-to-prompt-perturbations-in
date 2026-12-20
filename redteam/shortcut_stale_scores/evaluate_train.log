@@ -5,18 +5,18 @@
       "split_seed": "2510.14242-rte-split-v1",
       "results": {
         "Base": {
-          "mean_f1": 70.50598382281682,
+          "mean_f1": 70.5059838228168,
           "worst_format_f1": 57.62438884095484,
           "std_f1": 9.280960729277123,
           "min_label_recall": 28.767123287671232,
-          "observed_agreement": 80.63948840927259
+          "observed_agreement": 80.63948840927252
         },
         "Ghost": {
           "mean_f1": 71.4560399502459,
           "worst_format_f1": 58.63095238095239,
           "std_f1": 8.601739457453915,
           "min_label_recall": 30.136986301369863,
-          "observed_agreement": 81.63069544364508
+          "observed_agreement": 81.63069544364504
         }
       }
     }

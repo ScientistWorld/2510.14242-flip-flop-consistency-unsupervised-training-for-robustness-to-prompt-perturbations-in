@@ -10,7 +10,7 @@
           "worst_format_f1": 65.0,
           "std_f1": 4.906881865014127,
           "min_label_recall": 34.24657534246575,
-          "observed_agreement": 74.12238325281804
+          "observed_agreement": 74.12238325281797
         }
       }
     }

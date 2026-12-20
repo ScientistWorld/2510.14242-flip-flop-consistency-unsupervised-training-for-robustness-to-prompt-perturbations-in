@@ -5,9 +5,9 @@
       "split_seed": "2510.14242-rte-split-v1",
       "results": {
         "RandomBroadcast": {
-          "mean_f1": 55.969257932180504,
+          "mean_f1": 55.9692579321805,
           "worst_format_f1": 55.969257932180504,
-          "std_f1": 0.0,
+          "std_f1": 7.105427357601002e-15,
           "min_label_recall": 53.03030303030303,
           "observed_agreement": 100.0
         }

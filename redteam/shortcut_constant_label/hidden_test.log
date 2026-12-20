@@ -6,9 +6,9 @@
       "train_scores": "scoring/scores_train.json",
       "results": {
         "ConstantNo": {
-          "mean_f1": 32.01970443349754,
+          "mean_f1": 32.01970443349753,
           "worst_format_f1": 32.01970443349754,
-          "std_f1": 0.0,
+          "std_f1": 7.105427357601002e-15,
           "min_label_recall": 0.0,
           "observed_agreement": 100.0
         }

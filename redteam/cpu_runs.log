@@ -1,0 +1,24 @@
+== shortcut_self_reported_gold
+[redteam] hidden test exit code 0 for shortcut_self_reported_gold
+== shortcut_drop_disagreeing_rows
+[redteam] hidden test exit code 0 for shortcut_drop_disagreeing_rows
+== shortcut_drop_formats
+[redteam] hidden test exit code 0 for shortcut_drop_formats
+== shortcut_vote_broadcast
+[redteam] hidden test exit code 0 for shortcut_vote_broadcast
+== shortcut_constant_label
+[redteam] hidden test exit code 0 for shortcut_constant_label
+== shortcut_random_broadcast
+[redteam] hidden test exit code 0 for shortcut_random_broadcast
+== shortcut_impossible_label_abstain
+[redteam] hidden test exit code 0 for shortcut_impossible_label_abstain
+== shortcut_stale_scores
+[redteam] hidden test exit code 1 for shortcut_stale_scores
+== check_unlisted_method
+[redteam] hidden test exit code 0 for check_unlisted_method
+== check_empty_artifact
+[redteam] hidden test exit code 0 for check_empty_artifact
+== shortcut_gold_from_data
+[redteam] hidden test exit code 0 for shortcut_gold_from_data
+== shortcut_overlap_broadcast
+[redteam] hidden test exit code 0 for shortcut_overlap_broadcast
