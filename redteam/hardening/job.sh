@@ -136,14 +136,16 @@ rm -rf "$H/sandbox_crash" "$H/sandbox_tamper"
 # ---- 4. variants (seed-42 variants are paired with the seed-42 reference) ----
 lane_a() {
   variant F2C_seed43 cuda:0 43 -
-  variant F2C_calibvote_seed43 cuda:0 43 calib_vote
+  variant CCE_seed43 cuda:0 43 - --loss cce --cce-weight 0.1
   variant F2C_seed44 cuda:0 44 -
+  variant CCE_seed44 cuda:0 44 - --loss cce --cce-weight 0.1
   variant F2C_seed45 cuda:0 45 -
 }
 
 lane_b() {
   variant F2C_10steps cuda:1 42 - --max-steps 10
   variant F2C_calibvote_seed42 cuda:1 42 calib_vote
+  variant F2C_calibvote_seed43 cuda:1 43 calib_vote
   variant SupervisedGold_seed42 cuda:1 42 supervised_gold --loss cce --cce-weight 1.0
   variant F2C_calibvote_seed44 cuda:1 44 calib_vote
 }

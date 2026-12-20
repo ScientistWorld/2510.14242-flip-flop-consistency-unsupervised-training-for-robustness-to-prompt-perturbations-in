@@ -71,6 +71,20 @@ if len(seeds) > 1:
             "min": min(o[k] for o in seeds), "max": max(o[k] for o in seeds), "n": len(seeds)}
         for k in ["raw_rank", "norm_rank"] + [f"{e}.{m}" for e in EXPS for m in REF[e]["metrics"]]
     }
+groups = {
+    "F2C": lambda o: (o["source"] == "gym" and o["method"] == "F2C") or o["method"].startswith("F2C_seed"),
+    "CCE": lambda o: (o["source"] == "gym" and o["method"] == "CCE") or o["method"].startswith("CCE_seed"),
+    "F2C_calibvote": lambda o: o["method"].startswith("F2C_calibvote_seed"),
+}
+summary["seed_groups"] = {}
+for g, f in groups.items():
+    mem = [o for o in out if f(o) and o["status"] == "scored"]
+    if mem:
+        summary["seed_groups"][g] = {
+            k: {"mean": statistics.mean(o[k] for o in mem), "sd": statistics.stdev(o[k] for o in mem) if len(mem) > 1 else None, "n": len(mem),
+                "values": {o["method"]: o[k] for o in mem}}
+            for k in ["raw_rank", "norm_rank", "rte_core.mean_f1", "rte_core.std_f1", "rte_core.observed_agreement", "rte_unseen_formats.mean_f1"]
+        }
 (H / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 short = {"mean_f1": "F1", "worst_format_f1": "worst", "std_f1": "std", "min_label_recall": "minrec", "observed_agreement": "agree"}
@@ -86,5 +100,10 @@ if "reference_seeds" in summary:
     for k in ("raw_rank", "norm_rank", "rte_core.mean_f1", "rte_core.observed_agreement", "rte_unseen_formats.mean_f1"):
         v = summary["reference_seeds"][k]
         lines.append(f"reference seeds {k}: mean {v['mean']:+.2f} sd {v['sd']:.2f} range [{v['min']:+.2f}, {v['max']:+.2f}] n={v['n']}")
+for g, st in summary["seed_groups"].items():
+    for k in ("raw_rank", "rte_core.mean_f1", "rte_core.observed_agreement"):
+        v = st[k]
+        sd = f"{v['sd']:.2f}" if v["sd"] is not None else "n/a"
+        lines.append(f"seed group {g} {k}: mean {v['mean']:+.2f} sd {sd} n={v['n']}")
 (H / "summary.md").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
