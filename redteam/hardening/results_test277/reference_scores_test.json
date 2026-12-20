@@ -1,0 +1,76 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "CCE": "scored",
+        "F2C": "scored"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 73.46105408550817,
+          "worst_format_f1": 51.99019842218504,
+          "std_f1": 9.09628133512485,
+          "min_label_recall": 21.232876712328768,
+          "observed_agreement": 84.99799438427608
+        },
+        "CCE": {
+          "mean_f1": 81.94837904856607,
+          "worst_format_f1": 79.0610989469294,
+          "std_f1": 1.957097908375,
+          "min_label_recall": 75.34246575342466,
+          "observed_agreement": 92.12996389891703
+        },
+        "F2C": {
+          "mean_f1": 83.33063132348028,
+          "worst_format_f1": 81.27212228069942,
+          "std_f1": 1.3445210520715185,
+          "min_label_recall": 72.51908396946564,
+          "observed_agreement": 93.29322101885285
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "CCE": "scored",
+        "F2C": "scored"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 80.93066792158929,
+          "worst_format_f1": 74.04422788605697,
+          "std_f1": 3.8004602020556715,
+          "min_label_recall": 55.47945205479452,
+          "observed_agreement": 89.60288808664258
+        },
+        "CCE": {
+          "mean_f1": 83.91989883487142,
+          "worst_format_f1": 81.52681338511631,
+          "std_f1": 1.4381696489153482,
+          "min_label_recall": 71.91780821917808,
+          "observed_agreement": 90.75812274368229
+        },
+        "F2C": {
+          "mean_f1": 84.83157199277355,
+          "worst_format_f1": 83.56169803109627,
+          "std_f1": 0.9424255798138024,
+          "min_label_recall": 77.09923664122137,
+          "observed_agreement": 92.85198555956678
+        }
+      }
+    }
+  }
+}

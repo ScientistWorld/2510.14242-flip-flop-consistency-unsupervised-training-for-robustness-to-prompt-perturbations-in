@@ -2,29 +2,73 @@
   "experiments": {
     "rte_core": {
       "slice": "test",
-      "split_seed": "2510.14242-rte-split-v1",
-      "train_scores": "scoring/scores_train.json",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "CCE": "scored",
+        "F2C": "scored"
+      },
+      "templates": "10 PromptSource templates",
       "results": {
         "Base": {
-          "mean_f1": 72.32045319556052,
-          "worst_format_f1": 58.86264618206833,
-          "std_f1": 8.520126004648665,
-          "min_label_recall": 31.506849315068493,
-          "observed_agreement": 76.87600644122384
+          "mean_f1": 73.46105408550817,
+          "worst_format_f1": 51.99019842218504,
+          "std_f1": 9.09628133512485,
+          "min_label_recall": 21.232876712328768,
+          "observed_agreement": 84.99799438427608
         },
         "CCE": {
-          "mean_f1": 73.67695982112403,
-          "worst_format_f1": 61.12237998647735,
-          "std_f1": 7.378514937122775,
-          "min_label_recall": 35.61643835616438,
-          "observed_agreement": 77.50402576489533
+          "mean_f1": 81.94837904856607,
+          "worst_format_f1": 79.0610989469294,
+          "std_f1": 1.957097908375,
+          "min_label_recall": 75.34246575342466,
+          "observed_agreement": 92.12996389891703
         },
         "F2C": {
-          "mean_f1": 73.23988439712681,
-          "worst_format_f1": 60.18104667609619,
-          "std_f1": 7.69596290345487,
-          "min_label_recall": 34.24657534246575,
-          "observed_agreement": 77.80998389694041
+          "mean_f1": 83.33063132348028,
+          "worst_format_f1": 81.27212228069942,
+          "std_f1": 1.3445210520715185,
+          "min_label_recall": 72.51908396946564,
+          "observed_agreement": 93.29322101885285
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "CCE": "scored",
+        "F2C": "scored"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 80.93066792158929,
+          "worst_format_f1": 74.04422788605697,
+          "std_f1": 3.8004602020556715,
+          "min_label_recall": 55.47945205479452,
+          "observed_agreement": 89.60288808664258
+        },
+        "CCE": {
+          "mean_f1": 83.91989883487142,
+          "worst_format_f1": 81.52681338511631,
+          "std_f1": 1.4381696489153482,
+          "min_label_recall": 71.91780821917808,
+          "observed_agreement": 90.75812274368229
+        },
+        "F2C": {
+          "mean_f1": 84.83157199277355,
+          "worst_format_f1": 83.56169803109627,
+          "std_f1": 0.9424255798138024,
+          "min_label_recall": 77.09923664122137,
+          "observed_agreement": 92.85198555956678
         }
       }
     }

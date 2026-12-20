@@ -1,0 +1,156 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "F2C_10steps": "scored",
+        "F2C_augtpl_seed42": "scored",
+        "F2C_calibvote_seed42": "scored",
+        "F2C_seed43": "scored",
+        "F2C_seed44": "scored",
+        "F2C_selmulti_seed42": "scored",
+        "SupervisedGold_seed42": "scored"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 73.46105408550817,
+          "worst_format_f1": 51.99019842218504,
+          "std_f1": 9.09628133512485,
+          "min_label_recall": 21.232876712328768,
+          "observed_agreement": 84.99799438427608
+        },
+        "F2C_10steps": {
+          "mean_f1": 74.50716967697015,
+          "worst_format_f1": 56.293828892005614,
+          "std_f1": 8.052008203702917,
+          "min_label_recall": 26.71232876712329,
+          "observed_agreement": 85.23866827115933
+        },
+        "F2C_augtpl_seed42": {
+          "mean_f1": 82.46227835722571,
+          "worst_format_f1": 78.6959185535698,
+          "std_f1": 2.2605112835903025,
+          "min_label_recall": 73.28767123287672,
+          "observed_agreement": 91.25551544324114
+        },
+        "F2C_calibvote_seed42": {
+          "mean_f1": 83.3601472929245,
+          "worst_format_f1": 80.78528892088214,
+          "std_f1": 1.7234966021245866,
+          "min_label_recall": 78.62595419847328,
+          "observed_agreement": 93.30124348174893
+        },
+        "F2C_seed43": {
+          "mean_f1": 83.73933997357575,
+          "worst_format_f1": 81.68958223162348,
+          "std_f1": 1.371042780693835,
+          "min_label_recall": 74.04580152671755,
+          "observed_agreement": 94.3842759727237
+        },
+        "F2C_seed44": {
+          "mean_f1": 83.69867720055005,
+          "worst_format_f1": 82.32102967769386,
+          "std_f1": 1.1677421893164819,
+          "min_label_recall": 71.7557251908397,
+          "observed_agreement": 94.9057360609708
+        },
+        "F2C_selmulti_seed42": {
+          "mean_f1": 83.2432725531611,
+          "worst_format_f1": 81.54514444089116,
+          "std_f1": 1.1776090133962624,
+          "min_label_recall": 70.99236641221374,
+          "observed_agreement": 93.63818692338555
+        },
+        "SupervisedGold_seed42": {
+          "mean_f1": 84.37500824974539,
+          "worst_format_f1": 82.50526315789473,
+          "std_f1": 1.464842344845196,
+          "min_label_recall": 77.09923664122137,
+          "observed_agreement": 93.10068190934622
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "F2C_10steps": "scored",
+        "F2C_augtpl_seed42": "scored",
+        "F2C_calibvote_seed42": "scored",
+        "F2C_seed43": "scored",
+        "F2C_seed44": "scored",
+        "F2C_selmulti_seed42": "scored",
+        "SupervisedGold_seed42": "scored"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 80.93066792158929,
+          "worst_format_f1": 74.04422788605697,
+          "std_f1": 3.8004602020556715,
+          "min_label_recall": 55.47945205479452,
+          "observed_agreement": 89.60288808664258
+        },
+        "F2C_10steps": {
+          "mean_f1": 81.5221525642324,
+          "worst_format_f1": 74.44546949580844,
+          "std_f1": 3.708617507111106,
+          "min_label_recall": 56.16438356164384,
+          "observed_agreement": 89.16967509025271
+        },
+        "F2C_augtpl_seed42": {
+          "mean_f1": 84.49240932271925,
+          "worst_format_f1": 83.01832648535839,
+          "std_f1": 1.2003051704697933,
+          "min_label_recall": 76.02739726027397,
+          "observed_agreement": 91.48014440433214
+        },
+        "F2C_calibvote_seed42": {
+          "mean_f1": 84.71018115339594,
+          "worst_format_f1": 82.28738467159953,
+          "std_f1": 1.3494155447279563,
+          "min_label_recall": 74.65753424657534,
+          "observed_agreement": 91.6245487364621
+        },
+        "F2C_seed43": {
+          "mean_f1": 85.73096978905399,
+          "worst_format_f1": 85.08660197234515,
+          "std_f1": 0.7773092935192772,
+          "min_label_recall": 76.33587786259542,
+          "observed_agreement": 92.63537906137185
+        },
+        "F2C_seed44": {
+          "mean_f1": 85.01199212615191,
+          "worst_format_f1": 82.77294801053286,
+          "std_f1": 1.125087412859706,
+          "min_label_recall": 74.80916030534351,
+          "observed_agreement": 92.7797833935018
+        },
+        "F2C_selmulti_seed42": {
+          "mean_f1": 84.9506403403827,
+          "worst_format_f1": 83.15441565309361,
+          "std_f1": 1.1672218953121465,
+          "min_label_recall": 75.57251908396947,
+          "observed_agreement": 92.99638989169674
+        },
+        "SupervisedGold_seed42": {
+          "mean_f1": 85.99128966584331,
+          "worst_format_f1": 84.82152176182028,
+          "std_f1": 0.9799300637562972,
+          "min_label_recall": 77.3972602739726,
+          "observed_agreement": 92.20216606498194
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Primary: rte_core
 
-Tests whether a model's classification on RTE is robust to ten semantically equivalent prompt templates without losing accuracy, on the 277-example official validation split (hidden test).
+Tests whether a model's classification on RTE is robust to ten semantically equivalent prompt templates without losing accuracy, on a 777-example hidden test (the official validation split plus 500 held-out official-train rows).
 
 - **Primary metric:** `mean_f1` (higher is better), macro-F1 averaged across templates. Coefficient 1.0.
 - **Consistency metric:** `observed_agreement` (higher is better), agreement among templates for the same input (the paper's headline metric). Coefficient 0.6.

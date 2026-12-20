@@ -1,11 +1,12 @@
 #!/bin/bash
 # Download all data and models needed for this environment (idempotent).
 #
-# Estimated total download size: 6.2 GB (RTE train split 0.6 MB, Qwen2.5-3B-Instruct 6.2 GB)
+# Estimated total download size: 6.2 GB (SuperGLUE RTE archive 0.75 MB, Qwen2.5-3B-Instruct 6.2 GB)
 # Estimated disk usage after extraction: 6.2 GB
 #
-# Only the official RTE *train* split is fetched: the official validation split
-# is the hidden test set and is held by eval/test/. Everything is written under
+# Only the RTE train rows methods may use are kept (1990 of the official train
+# split): the official validation split and 500 further train rows form the
+# hidden test set held by eval/test/. Everything is written under
 # data/downloads/ and works from an empty directory on a fresh node.
 
 set -euo pipefail
@@ -13,12 +14,21 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 
-mkdir -p "$ROOT/data/downloads/super_glue/rte"
-out="$ROOT/data/downloads/super_glue/rte/train-00000-of-00001.parquet"
+# RTE: the SuperGLUE release archive is fetched to a temporary directory and
+# only the train rows listed in data/rte_split.json (training pool + derived
+# validation) are kept; the archive (which also holds the official validation
+# split, part of the hidden test) is deleted.
+mkdir -p "$ROOT/data/downloads/rte"
+out="$ROOT/data/downloads/rte/train.jsonl"
 if [ ! -s "$out" ]; then
-  curl -L --fail --retry 5 -C - \
-    "https://huggingface.co/datasets/aps/super_glue/resolve/main/rte/train-00000-of-00001.parquet" \
-    -o "$out"
+  tmpd="$(mktemp -d)"
+  trap 'rm -rf "$tmpd"' EXIT
+  curl -L --fail --retry 5 \
+    "https://dl.fbaipublicfiles.com/glue/superglue/data/v2/RTE.zip" \
+    -o "$tmpd/RTE.zip"
+  python3 -I "$ROOT/data/prepare_rte_train.py" "$tmpd/RTE.zip" "$ROOT/data/rte_split.json" "$out.partial"
+  mv "$out.partial" "$out"
+  rm -rf "$tmpd"
 fi
 
 mkdir -p "$ROOT/data/downloads/Qwen2.5-3B-Instruct"

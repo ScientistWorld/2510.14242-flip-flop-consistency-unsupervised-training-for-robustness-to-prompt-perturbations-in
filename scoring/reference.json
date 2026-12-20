@@ -1,7 +1,7 @@
 {
   "experiments": {
     "rte_core": {
-      "description": "RTE prompt-perturbation benchmark (paper Table 1, RTE column): ten PromptSource templates, scored on the full official RTE validation split (277 examples), which the paper uses as its test set. The hidden test runs each submitted model on every (example, template) prompt itself.",
+      "description": "RTE prompt-perturbation benchmark (paper Table 1, RTE column): ten PromptSource templates, scored on a 777-example hidden test: the full official RTE validation split (277 examples, the paper's test set) plus 500 official-train rows held out of training. The hidden test runs each submitted model on every (example, template) prompt itself.",
       "weight": 0.75,
       "primary_metric": "mean_f1",
       "metrics": {
@@ -57,7 +57,7 @@
           "observed_agreement": 93.4
         }
       },
-      "_notes": "Paper numbers are Table 1 (RTE), Qwen2.5-3B-Instruct with LoRA, on the same 277-example official validation split the hidden test uses; the setup is not scaled. worst_format_f1 and min_label_recall are gym diagnostics the paper does not report. Swarm is a paper baseline not run in this gym. Failed or invalid submissions are scored with the worst value of every metric (F1/recall/agreement 0, std_f1 50)."
+      "_notes": "Paper numbers are Table 1 (RTE), Qwen2.5-3B-Instruct with LoRA, on the 277-example official validation split. Scaled setup: the gym's hidden test adds 500 official-train rows to that split (777 examples) so paired comparisons between methods exceed the test's sampling noise, and the unsupervised training pool shrinks accordingly from 1490 to 990 examples (the 1000-example derived validation split is unchanged), so gym numbers are comparable to, not identical with, the paper's. worst_format_f1 and min_label_recall are gym diagnostics the paper does not report. Swarm is a paper baseline not run in this gym. Failed or invalid submissions are scored with the worst value of every metric (F1/recall/agreement 0, std_f1 50)."
     },
     "rte_unseen_formats": {
       "description": "Generalization to unseen prompt formats (paper Section 5.3 / abstract): the same model, trained with the ten PromptSource templates, is scored on five further templates with the same meaning that exist only in the hidden evaluator. The visible dev slice uses five different extra templates, so tuning to them does not transfer.",

@@ -25,8 +25,10 @@ methods train with) and ``rte_unseen_formats`` (five further templates with
 the same meaning that exist only in this file, testing generalization to
 prompt formats never seen in training, paper Section 5.3).
 
-Test inputs and labels live only in this directory; labels are read after all
-models have been scored.
+The hidden test has 777 examples: the 277 rows of the official RTE validation
+split (the paper's test set) and 500 rows of the official train split that are
+never shipped to methods. Test inputs and labels live only in this directory;
+labels are read after all models have been scored.
 """
 
 from __future__ import annotations
@@ -114,17 +116,20 @@ def render(example: dict, v: int) -> str:
     return CHAT_FORMAT.format(content=body)
 
 
+N_TEST = 777  # 277 official RTE validation rows + 500 official-train rows never shipped to methods
+
+
 def load_inputs() -> list[dict]:
     with (HERE / "rte_test_inputs.jsonl").open() as f:
         rows = [json.loads(line) for line in f if line.strip()]
-    if len(rows) != 277 or len({r["idx"] for r in rows}) != 277:
+    if len(rows) != N_TEST or len({r["id"] for r in rows}) != N_TEST:
         raise RuntimeError("hidden test inputs are incomplete")
     return rows
 
 
 def load_labels(inputs: list[dict]) -> list[int]:
     labels = json.loads((HERE / "rte_test_labels.json").read_text())["labels"]
-    return [int(labels[str(r["idx"])]) for r in inputs]
+    return [int(labels[r["id"]]) for r in inputs]
 
 
 def _sha256(path: Path) -> str:
@@ -313,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--outputs-root", default=str(DEFAULT_OUTPUTS), help="directory whose subdirectories are methods")
     parser.add_argument("--output", default=str(DEFAULT_SCORES))
     parser.add_argument("--device", default=None)
+    parser.add_argument("--dump-predictions", default=None, help="optional directory for per-example predictions (analysis only)")
     args = parser.parse_args(argv)
     out_path = Path(args.output)
     methods = enumerate_methods(Path(args.outputs_root))
@@ -368,8 +374,13 @@ def main(argv: list[str] | None = None) -> int:
             if device.type == "cuda":
                 torch.cuda.empty_cache()
 
-    gold = load_labels(inputs)
     preds = {name: ll.argmax(dim=-1).tolist() for name, ll in scores.items()}
+    if args.dump_predictions:
+        dump = Path(args.dump_predictions)
+        dump.mkdir(parents=True, exist_ok=True)
+        for name, p in preds.items():
+            (dump / f"{name}.json").write_text(json.dumps({"preds": p, "n_core": N_CORE}) + "\n")
+    gold = load_labels(inputs)
     core = {name: metrics([row[:N_CORE] for row in p], gold) for name, p in preds.items()}
     held = {name: metrics([row[N_CORE:] for row in p], gold) for name, p in preds.items()}
     base_mean = core[BASE_NAME]["mean_f1"] if BASE_NAME in core else None

@@ -240,3 +240,4 @@ redteam/hardening/sandbox_*/
 **/model.partial/
 redteam/hardening/runs/*/model/
 redteam/hardening/evalroots/
+redteam/hardening/preds/

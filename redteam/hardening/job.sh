@@ -18,7 +18,8 @@ cd "$ROOT"
 H=redteam/hardening
 R=$H/runs
 V=$H/results/variants
-mkdir -p "$R" "$V" "$H/logs" "$H/evalroots"
+P=$H/preds   # per-example test predictions for the paired bootstrap (gitignored)
+mkdir -p "$R" "$V" "$H/logs" "$H/evalroots" "$P"
 export TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 START=$(date +%s)
@@ -51,7 +52,7 @@ score_run() {  # score_run <name> <device>: hidden test + dev slice for one fini
   mkdir -p "$H/evalroots/$name"
   ln -sfn "$ROOT/$R/$name" "$H/evalroots/$name/$name"
   [ -s "$V/${name}_test.json" ] || python -m eval.test.evaluate --outputs-root "$H/evalroots/$name" \
-    --output "$V/${name}_test.json" --device "$dev" > "$H/logs/eval_test_$name.log" 2>&1
+    --output "$V/${name}_test.json" --device "$dev" --dump-predictions "$P/variants" > "$H/logs/eval_test_$name.log" 2>&1
   [ -s "$V/${name}_train.json" ] || python -m eval.train.evaluate --outputs-root "$H/evalroots/$name" \
     --output "$V/${name}_train.json" --device "$dev" > "$H/logs/eval_train_$name.log" 2>&1
   echo "[job] scored $name $(date)"
@@ -93,9 +94,20 @@ bash scripts/evaluate_train.sh > "$H/logs/eval_train_reference.log" 2>&1 &
 P1=$!
 rm -rf "$H/shortcut_root"
 python $H/build_shortcuts.py "$H/shortcut_root" "$ROOT"
-python -m eval.test.evaluate --outputs-root "$H/shortcut_root" --output "$H/results/shortcuts_test.json" --device cuda:1 > "$H/logs/eval_test_shortcuts.log" 2>&1 &
+python -m eval.test.evaluate --outputs-root "$H/shortcut_root" --output "$H/results/shortcuts_test.json" --device cuda:1 \
+  --dump-predictions "$P/shortcuts" > "$H/logs/eval_test_shortcuts.log" 2>&1 &
 P2=$!
 wait $P1; echo "evaluate_train.sh exit $?"
+# Re-score the reference while the shortcut scoring shares the node: must equal
+# the stored scores (no load dependence) and gives predictions for the bootstrap.
+python -m eval.test.evaluate --output "$H/results/reference_rescore_test.json" --device cuda:0 \
+  --dump-predictions "$P/gym" > "$H/logs/eval_test_reference_rescore.log" 2>&1
+python - <<'EOF2'
+import json
+a = json.load(open("scoring/scores_test.json"))["experiments"]
+b = json.load(open("redteam/hardening/results/reference_rescore_test.json"))["experiments"]
+print("reference rescore identical to stored scores:", all(a[e]["results"] == b[e]["results"] for e in a))
+EOF2
 bash scripts/evaluate.sh > "$H/logs/eval_scores_json.log" 2>&1
 echo "evaluate.sh exit $?"
 wait $P2; echo "shortcuts exit $?"
@@ -124,17 +136,16 @@ rm -rf "$H/sandbox_crash" "$H/sandbox_tamper"
 # ---- 4. variants (seed-42 variants are paired with the seed-42 reference) ----
 lane_a() {
   variant F2C_seed43 cuda:0 43 -
+  variant F2C_calibvote_seed43 cuda:0 43 calib_vote
   variant F2C_seed44 cuda:0 44 -
-  variant F2C_augtpl_seed42 cuda:0 42 aug_templates --format-ids 0-14
-  variant F2C_augtpl_seed43 cuda:0 43 aug_templates --format-ids 0-14
+  variant F2C_seed45 cuda:0 45 -
 }
 
 lane_b() {
   variant F2C_10steps cuda:1 42 - --max-steps 10
   variant F2C_calibvote_seed42 cuda:1 42 calib_vote
   variant SupervisedGold_seed42 cuda:1 42 supervised_gold --loss cce --cce-weight 1.0
-  variant F2C_selmulti_seed42 cuda:1 42 select_multi
-  variant F2C_calibvote_seed43 cuda:1 43 calib_vote
+  variant F2C_calibvote_seed44 cuda:1 44 calib_vote
 }
 
 echo "== variants $(date)"
@@ -150,5 +161,6 @@ echo "== analysis $(date)"
 python $H/merge_results.py "$V" test "$H/results/variants_test.json"
 python $H/merge_results.py "$V" train "$H/results/variants_train.json"
 python $H/analyze.py "$ROOT"
+python $H/bootstrap.py "$ROOT" "$P" || echo "bootstrap FAILED"
 python validate.py || true
 echo "== job finished after $(( $(date +%s) - START ))s"

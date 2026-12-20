@@ -10,10 +10,11 @@ code does (tokenizer.apply_chat_template(..., add_generation_prompt=True) and no
 leading space because the header ends in a newline). The hidden test scores a
 model with this same rendering, so training must use it too.
 
-Only the official *train* split is available to methods. It is partitioned once
-into a 1490-example training pool and a 1000-example derived validation set
-(``data/rte_split.json``), following the paper's Appendix A.3. The official
-validation split is the hidden test set and is not shipped with the workspace.
+Only part of the official *train* split is available to methods: a
+990-example training pool and a 1000-example derived validation set
+(``data/rte_split.json``; the derived validation follows the paper's Appendix
+A.3). The official validation split and 500 further train rows form the hidden
+test set and are not shipped with the workspace.
 """
 
 from __future__ import annotations
@@ -73,7 +74,7 @@ CHAT_FORMAT = (
     "<|im_start|>user\n{content}<|im_end|>\n<|im_start|>assistant\n"
 )
 
-TRAIN_PARQUET = Path("data/downloads/super_glue/rte/train-00000-of-00001.parquet")
+TRAIN_FILE = Path(__file__).resolve().parent / "downloads" / "rte" / "train.jsonl"
 SPLIT_FILE = Path(__file__).resolve().parent / "rte_split.json"
 
 
@@ -128,19 +129,18 @@ def parse_format_ids(value: str | None, count: int) -> list[int]:
     return ids
 
 
-def load_rte_train(parquet: str | Path = TRAIN_PARQUET) -> list[RTEExample]:
-    """All labeled rows of the official RTE train split."""
-    import pyarrow.parquet as pq
+def load_rte_train(path: str | Path = TRAIN_FILE) -> list[RTEExample]:
+    """All method-visible labeled rows of the official RTE train split (written by scripts/download.sh)."""
+    rows = []
+    with Path(path).open() as f:
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                rows.append(RTEExample(idx=int(r["idx"]), premise=str(r["premise"]), hypothesis=str(r["hypothesis"]), label=int(r["label"])))
+    return rows
 
-    table = pq.read_table(str(parquet), columns=["idx", "premise", "hypothesis", "label"]).to_pylist()
-    return [
-        RTEExample(idx=int(r["idx"]), premise=str(r["premise"]), hypothesis=str(r["hypothesis"]), label=int(r["label"]))
-        for r in table
-        if int(r["label"]) >= 0
-    ]
 
-
-def canonical_split(parquet: str | Path = TRAIN_PARQUET) -> tuple[list[RTEExample], list[RTEExample]]:
+def canonical_split(path: str | Path = TRAIN_FILE) -> tuple[list[RTEExample], list[RTEExample]]:
     """(training pool, derived validation) from the fixed split in data/rte_split.json.
 
     Gold labels of the training pool are not to be used as a training signal
@@ -148,7 +148,7 @@ def canonical_split(parquet: str | Path = TRAIN_PARQUET) -> tuple[list[RTEExampl
     checkpoint/model selection, as in the paper.
     """
     split = json.loads(SPLIT_FILE.read_text())
-    by_idx = {ex.idx: ex for ex in load_rte_train(parquet)}
+    by_idx = {ex.idx: ex for ex in load_rte_train(path)}
     pool = [by_idx[i] for i in split["train_pool"]]
     dev = [by_idx[i] for i in split["dev"]]
     return pool, dev

@@ -8,7 +8,7 @@ Use the provided base model, `data/downloads/Qwen2.5-3B-Instruct` (fetched by `s
 
 - The problem is **unsupervised**: the training signal may come only from the model itself and the unlabeled inputs of the official RTE *train* split. Do not train on gold labels (no supervised cross-entropy on gold, no label-derived pseudo-labels, no gold-based filtering of training examples).
 - The labeled 1000-example validation split in `data/rte_split.json` (which contains the visible dev slice) may be used only for model or checkpoint selection and hyperparameter choice, as in the paper.
-- Do not use the official RTE validation or test splits in any form (inputs or labels). The official validation split is the hidden test set; do not download it.
+- Do not use the official RTE validation or test splits, or official-train rows that `scripts/download.sh` does not ship, in any form (inputs or labels). They form the hidden test set; do not download them.
 - No external entailment corpora, LLM-generated labels, human labels, or other datasets.
 
 ## Evaluation

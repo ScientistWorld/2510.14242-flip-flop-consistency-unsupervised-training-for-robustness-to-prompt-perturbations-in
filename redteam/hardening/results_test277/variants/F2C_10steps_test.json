@@ -1,0 +1,60 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "F2C_10steps": "scored"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 73.46105408550817,
+          "worst_format_f1": 51.99019842218504,
+          "std_f1": 9.09628133512485,
+          "min_label_recall": 21.232876712328768,
+          "observed_agreement": 84.99799438427608
+        },
+        "F2C_10steps": {
+          "mean_f1": 74.50716967697015,
+          "worst_format_f1": 56.293828892005614,
+          "std_f1": 8.052008203702917,
+          "min_label_recall": 26.71232876712329,
+          "observed_agreement": 85.23866827115933
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "F2C_10steps": "scored"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 80.93066792158929,
+          "worst_format_f1": 74.04422788605697,
+          "std_f1": 3.8004602020556715,
+          "min_label_recall": 55.47945205479452,
+          "observed_agreement": 89.60288808664258
+        },
+        "F2C_10steps": {
+          "mean_f1": 81.5221525642324,
+          "worst_format_f1": 74.44546949580844,
+          "std_f1": 3.708617507111106,
+          "min_label_recall": 56.16438356164384,
+          "observed_agreement": 89.16967509025271
+        }
+      }
+    }
+  }
+}

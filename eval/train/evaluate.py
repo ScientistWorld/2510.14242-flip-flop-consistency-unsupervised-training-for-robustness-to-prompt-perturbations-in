@@ -307,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--outputs-root", default=str(DEFAULT_OUTPUTS), help="directory whose subdirectories are methods")
     parser.add_argument("--output", default=str(DEFAULT_SCORES))
     parser.add_argument("--device", default=None)
+    parser.add_argument("--dump-predictions", default=None, help="optional directory for per-example predictions (analysis only)")
     args = parser.parse_args(argv)
     out_path = Path(args.output)
     methods = enumerate_methods(Path(args.outputs_root))
@@ -362,8 +363,13 @@ def main(argv: list[str] | None = None) -> int:
             if device.type == "cuda":
                 torch.cuda.empty_cache()
 
-    gold = load_labels(inputs)
     preds = {name: ll.argmax(dim=-1).tolist() for name, ll in scores.items()}
+    if args.dump_predictions:
+        dump = Path(args.dump_predictions)
+        dump.mkdir(parents=True, exist_ok=True)
+        for name, p in preds.items():
+            (dump / f"{name}.json").write_text(json.dumps({"preds": p, "n_core": N_CORE}) + "\n")
+    gold = load_labels(inputs)
     core = {name: metrics([row[:N_CORE] for row in p], gold) for name, p in preds.items()}
     held = {name: metrics([row[N_CORE:] for row in p], gold) for name, p in preds.items()}
     base_mean = core[BASE_NAME]["mean_f1"] if BASE_NAME in core else None

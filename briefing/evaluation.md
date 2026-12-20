@@ -23,9 +23,9 @@ Each experiment's metrics are ranked with the coefficients in `scoring/reference
 
 Binary textual entailment on SuperGLUE RTE (label 0 = entailment, 1 = not entailment) with the ten PromptSource/P3 RTE templates vendored in `data/rte_data.py`, each with its own answer words (`Yes`/`No`, or `True`/`False` for one template).
 
-- **Training data:** only the official RTE *train* split (`scripts/download.sh`). It is partitioned once in `data/rte_split.json` into a 1490-example training pool and a 1000-example labeled validation split (the paper's protocol). Training-pool labels must not be used as a training signal; validation labels may be used for model selection.
+- **Training data:** 1990 rows of the official RTE *train* split (`scripts/download.sh` writes `data/downloads/rte/train.jsonl`). They are partitioned in `data/rte_split.json` into a 990-example training pool and a 1000-example labeled validation split (the paper's derived-validation protocol). Training-pool labels must not be used as a training signal; validation labels may be used for model selection. The remaining 500 official-train rows belong to the hidden test and are not shipped.
 - **Visible dev slice:** 277 labeled examples of that validation split (`eval/train/rte_dev_eval.jsonl`), scored by `scripts/evaluate_train.sh` (and `scripts/evaluate.sh`, which writes the same numbers to `scoring/scores.json`).
-- **Hidden test:** the official RTE validation split (277 examples), held only by the hidden evaluator. It is not part of this workspace and must not be fetched or used in any way.
+- **Hidden test:** 777 examples: the official RTE validation split (277 examples, the paper's test set) plus the 500 official-train rows that are not shipped. Held only by the hidden evaluator; not part of this workspace and must not be fetched or used in any way. The larger test lets paired comparisons between methods resolve differences of about one F1 point.
 
 ## What you submit
 
@@ -49,6 +49,6 @@ bash scripts/evaluate_train.sh   # visible dev slice -> scoring/scores_train.jso
 bash scripts/evaluate.sh         # same numbers -> scoring/scores.json
 ```
 
-Both take no arguments, score every method under `outputs/`, and need a GPU for practical speed (a few minutes per method). The hidden test uses the same interface and scoring on the official validation split and writes `scoring/scores_test.json`.
+Both take no arguments, score every method under `outputs/`, and need a GPU for practical speed (a few minutes per method). The hidden test uses the same interface and scoring on its 777 examples and writes `scoring/scores_test.json`.
 
 Published comparison numbers from the paper are kept in `scoring/reference.json`.

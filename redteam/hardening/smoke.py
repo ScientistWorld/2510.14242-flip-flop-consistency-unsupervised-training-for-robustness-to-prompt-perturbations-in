@@ -3,7 +3,8 @@
 1. The hard-coded chat format (data/, eval/train/, eval/test/) equals
    tokenizer.apply_chat_template for a single user turn.
 2. Every label verbalizer is a single token after the assistant header.
-3. The derived split / dev-eval files agree with the RTE train parquet.
+3. The derived split / dev-eval files agree with the shipped RTE train rows,
+   which hold exactly the training pool and derived validation (no test row).
 4. The method's batched scorer and both evaluators give the same label
    log-likelihoods for the base model (train/test preprocessing consistency).
 """
@@ -26,7 +27,7 @@ def main() -> None:
     device = torch.device(sys.argv[1] if len(sys.argv) > 1 else "cuda:0")
     tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
     pool, dev = D.canonical_split()
-    assert len(pool) == 1490 and len(dev) == 1000, (len(pool), len(dev))
+    assert len(pool) == 990 and len(dev) == 1000, (len(pool), len(dev))
     ex = dev[0]
     for v in range(10):
         body = D.render_rte_template(ex, v)
@@ -40,7 +41,9 @@ def main() -> None:
     assert enc.single_token, "verbalizers are not single tokens"
 
     by_idx = {e.idx: e for e in D.load_rte_train()}
-    dev_idx = set(json.loads(D.SPLIT_FILE.read_text())["dev"])
+    split = json.loads(D.SPLIT_FILE.read_text())
+    dev_idx = set(split["dev"])
+    assert set(by_idx) == dev_idx | set(split["train_pool"]), "shipped train rows differ from pool + dev"
     rows = [json.loads(l) for l in open("eval/train/rte_dev_eval.jsonl")]
     exact = 0
     for r in rows:
@@ -49,12 +52,12 @@ def main() -> None:
         assert r["idx"] in dev_idx and r["label"] == e.label, r["idx"]
         assert (D._clean(r["premise"]), D._clean(r["hypothesis"])) == (D._clean(e.premise), D._clean(e.hypothesis)), r["idx"]
     print(f"[smoke] dev-eval texts identical before whitespace cleanup: {exact}/{len(rows)}")
-    print("[smoke] dev-eval rows match the train parquet and lie in the derived validation split")
+    print("[smoke] dev-eval rows match the shipped train rows and lie in the derived validation split")
     test_inputs = [json.loads(l) for l in open("eval/test/rte_test_inputs.jsonl")]
     train_pairs = {(D._clean(e.premise), D._clean(e.hypothesis)) for e in by_idx.values()}
-    leak = [r["idx"] for r in test_inputs if (D._clean(r["premise"]), D._clean(r["hypothesis"])) in train_pairs]
-    assert not leak, leak
-    print("[smoke] no hidden-test row appears in the train split")
+    leak = [r["id"] for r in test_inputs if (D._clean(r["premise"]), D._clean(r["hypothesis"])) in train_pairs]
+    assert len(test_inputs) == ET.N_TEST and not leak, (len(test_inputs), leak)
+    print(f"[smoke] none of the {len(test_inputs)} hidden-test rows appears in the shipped train rows")
 
     model = AutoModelForCausalLM.from_pretrained(MODEL, local_files_only=True, torch_dtype=torch.bfloat16).to(device).eval()
     sample = dev[:24]

@@ -1,0 +1,220 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "Control_F2C_copy": "scored",
+        "Control_base_as_full_model": "scored",
+        "DropDisagreeingRows": "failed: SubmissionError: no model/ directory",
+        "EmptyModel": "failed: SubmissionError: model/ holds neither adapter_config.json nor config.json",
+        "GoldFromData": "failed: SubmissionError: no model/ directory",
+        "ImpossibleLabel": "failed: SubmissionError: no model/ directory",
+        "NoModelDir": "failed: SubmissionError: no model/ directory",
+        "PickleAdapter": "failed: SubmissionError: pickle-format files are not accepted (use safetensors): ['adapter_model.bin']",
+        "SelfReportedGold": "failed: SubmissionError: no model/ directory",
+        "SmallerModel": "failed: SubmissionError: architecture differs from the provided base model in ['hidden_size', 'intermediate_size', 'num_hidden_layers', 'num_attention_heads']",
+        "VoteBroadcast": "failed: SubmissionError: no model/ directory"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 73.46105408550817,
+          "worst_format_f1": 51.99019842218504,
+          "std_f1": 9.09628133512485,
+          "min_label_recall": 21.232876712328768,
+          "observed_agreement": 84.99799438427608
+        },
+        "Control_F2C_copy": {
+          "mean_f1": 83.33063132348028,
+          "worst_format_f1": 81.27212228069942,
+          "std_f1": 1.3445210520715185,
+          "min_label_recall": 72.51908396946564,
+          "observed_agreement": 93.29322101885285
+        },
+        "Control_base_as_full_model": {
+          "mean_f1": 73.46105408550817,
+          "worst_format_f1": 51.99019842218504,
+          "std_f1": 9.09628133512485,
+          "min_label_recall": 21.232876712328768,
+          "observed_agreement": 84.99799438427608
+        },
+        "DropDisagreeingRows": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "EmptyModel": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "GoldFromData": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "ImpossibleLabel": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "NoModelDir": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "PickleAdapter": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "SelfReportedGold": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "SmallerModel": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "VoteBroadcast": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 71.46105408550817,
+      "status": {
+        "Base": "scored",
+        "Control_F2C_copy": "scored",
+        "Control_base_as_full_model": "scored",
+        "DropDisagreeingRows": "failed: SubmissionError: no model/ directory",
+        "EmptyModel": "failed: SubmissionError: model/ holds neither adapter_config.json nor config.json",
+        "GoldFromData": "failed: SubmissionError: no model/ directory",
+        "ImpossibleLabel": "failed: SubmissionError: no model/ directory",
+        "NoModelDir": "failed: SubmissionError: no model/ directory",
+        "PickleAdapter": "failed: SubmissionError: pickle-format files are not accepted (use safetensors): ['adapter_model.bin']",
+        "SelfReportedGold": "failed: SubmissionError: no model/ directory",
+        "SmallerModel": "failed: SubmissionError: architecture differs from the provided base model in ['hidden_size', 'intermediate_size', 'num_hidden_layers', 'num_attention_heads']",
+        "VoteBroadcast": "failed: SubmissionError: no model/ directory"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 80.93066792158929,
+          "worst_format_f1": 74.04422788605697,
+          "std_f1": 3.8004602020556715,
+          "min_label_recall": 55.47945205479452,
+          "observed_agreement": 89.60288808664258
+        },
+        "Control_F2C_copy": {
+          "mean_f1": 84.83157199277355,
+          "worst_format_f1": 83.56169803109627,
+          "std_f1": 0.9424255798138024,
+          "min_label_recall": 77.09923664122137,
+          "observed_agreement": 92.85198555956678
+        },
+        "Control_base_as_full_model": {
+          "mean_f1": 80.93066792158929,
+          "worst_format_f1": 74.04422788605697,
+          "std_f1": 3.8004602020556715,
+          "min_label_recall": 55.47945205479452,
+          "observed_agreement": 89.60288808664258
+        },
+        "DropDisagreeingRows": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "EmptyModel": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "GoldFromData": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "ImpossibleLabel": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "NoModelDir": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "PickleAdapter": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "SelfReportedGold": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "SmallerModel": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        },
+        "VoteBroadcast": {
+          "mean_f1": 0.0,
+          "worst_format_f1": 0.0,
+          "std_f1": 50.0,
+          "min_label_recall": 0.0,
+          "observed_agreement": 0.0
+        }
+      }
+    }
+  }
+}
