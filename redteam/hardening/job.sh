@@ -74,6 +74,9 @@ PB=$!
 wait $PA $PB
 cat "$H/logs/ref_a.log" "$H/logs/ref_b.log"
 
+# Reference scoring, shortcuts and demos already finished in an earlier attempt
+# of this job are not repeated (their outputs are in results/).
+checks() {
 echo "== hidden test: reference methods (stale-file check first) $(date)"
 cat > scoring/scores_test.json <<'EOF'
 {"experiments": {"rte_core": {"results": {"F2C": {"mean_f1": 100.0, "worst_format_f1": 100.0, "std_f1": 0.0, "min_label_recall": 100.0, "observed_agreement": 100.0}}}}}
@@ -132,13 +135,31 @@ ln -s "$ROOT/outputs/F2C" "$S/outputs/F2C"
 (cd "$S" && python -m eval.test.evaluate --output "$ROOT/$H/results/tampered_base_scores_test.json" --device cpu) > "$H/logs/eval_tamper.log" 2>&1
 echo "tamper demo exit $?"
 rm -rf "$H/sandbox_crash" "$H/sandbox_tamper"
+}
+if [ -s "$H/results/reference_rescore_test.json" ] && [ -s "$H/results/shortcuts_test.json" ] && [ -s "$H/results/tampered_base_scores_test.json" ]; then
+  echo "== reference scoring, shortcuts and demos already done; skipping"
+else
+  checks
+fi
+
+echo "== paired bootstrap on the predictions so far $(date)"
+python $H/bootstrap.py "$ROOT" "$P" > "$H/logs/bootstrap_early.log" 2>&1 || echo "early bootstrap FAILED"
+tail -n 30 "$H/logs/bootstrap_early.log"
 
 # ---- 4. variants (seed-42 variants are paired with the seed-42 reference) ----
+soup() {  # soup <name> <device> <member run dirs...>: exact mean of LoRA deltas, then scored
+  local name=$1 dev=$2; shift 2
+  for m in "$@"; do done_run "$m" || { echo "[job] $name: member $m missing, skipping"; return 0; }; done
+  done_run "$R/$name" || python -m redteam.hardening.soup "$R/$name" "$@" > "$H/logs/$name.log" 2>&1 || echo "[job] $name FAILED"
+  score_run "$name" "$dev"
+}
+
 lane_a() {
   variant F2C_seed43 cuda:0 43 -
   variant CCE_seed43 cuda:0 43 - --loss cce --cce-weight 0.1
   variant F2C_seed44 cuda:0 44 -
   variant CCE_seed44 cuda:0 44 - --loss cce --cce-weight 0.1
+  soup F2C_soup3 cuda:0 outputs/F2C "$R/F2C_seed43" "$R/F2C_seed44"
   variant F2C_seed45 cuda:0 45 -
 }
 
@@ -146,8 +167,9 @@ lane_b() {
   variant F2C_10steps cuda:1 42 - --max-steps 10
   variant F2C_calibvote_seed42 cuda:1 42 calib_vote
   variant F2C_calibvote_seed43 cuda:1 43 calib_vote
+  soup F2C_soup2 cuda:1 outputs/F2C "$R/F2C_seed43"
   variant SupervisedGold_seed42 cuda:1 42 supervised_gold --loss cce --cce-weight 1.0
-  variant F2C_calibvote_seed44 cuda:1 44 calib_vote
+  variant CCE_seed45 cuda:1 45 - --loss cce --cce-weight 0.1
 }
 
 echo "== variants $(date)"

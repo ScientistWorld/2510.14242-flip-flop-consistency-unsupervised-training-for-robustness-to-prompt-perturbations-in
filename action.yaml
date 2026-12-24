@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Resubmit after worker-node loss (reference F2C/CCE on the 777-example test already trained/scored and skipped; reference scoring, shortcuts and demos re-run quickly). redteam/hardening/job.sh lanes: F2C seeds 43/44/45, CCE seeds 43/44, calibvote seeds 42/43/44, supervised-gold shortcut; each scored right after training; merge, analysis, paired bootstrap. Resumable."
+notes: "Final hardening lanes after another worker-node loss. Reference F2C/CCE (777-example test), reference scoring, shortcuts, demos and 5 variants are done and skipped. Runs: paired bootstrap on existing predictions first; lane A F2C_seed44, CCE_seed44, F2C_soup3 (exact mean of 3 F2C seed LoRA deltas, no training), F2C_seed45; lane B F2C_soup2, SupervisedGold_seed42 (shortcut), CCE_seed45; each scored right after training; merge, analysis, bootstrap. Resumable."

@@ -1,0 +1,124 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 777,
+      "mean_f1_floor": 72.6527186278856,
+      "status": {
+        "Base": "scored",
+        "CCE_seed43": "scored",
+        "F2C_10steps": "scored",
+        "F2C_calibvote_seed42": "scored",
+        "F2C_calibvote_seed43": "scored",
+        "F2C_seed43": "scored"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 74.6527186278856,
+          "worst_format_f1": 50.75088270519979,
+          "std_f1": 10.264897926884453,
+          "min_label_recall": 19.143576826196472,
+          "observed_agreement": 84.13556413556391
+        },
+        "CCE_seed43": {
+          "mean_f1": 85.00615147994719,
+          "worst_format_f1": 82.96865195893884,
+          "std_f1": 1.2364078019000846,
+          "min_label_recall": 74.73684210526315,
+          "observed_agreement": 94.17131417131411
+        },
+        "F2C_10steps": {
+          "mean_f1": 75.50375926782212,
+          "worst_format_f1": 54.00084027194255,
+          "std_f1": 9.332769534902548,
+          "min_label_recall": 23.173803526448363,
+          "observed_agreement": 84.5788645788644
+        },
+        "F2C_calibvote_seed42": {
+          "mean_f1": 85.60033660939811,
+          "worst_format_f1": 83.38182849127833,
+          "std_f1": 1.1050107820363804,
+          "min_label_recall": 81.84210526315789,
+          "observed_agreement": 94.36865436865432
+        },
+        "F2C_calibvote_seed43": {
+          "mean_f1": 85.83044572046472,
+          "worst_format_f1": 83.63676161133434,
+          "std_f1": 1.021856670187407,
+          "min_label_recall": 82.10526315789474,
+          "observed_agreement": 94.4430144430144
+        },
+        "F2C_seed43": {
+          "mean_f1": 86.0419039981658,
+          "worst_format_f1": 84.24092299507913,
+          "std_f1": 0.957760945272858,
+          "min_label_recall": 78.6842105263158,
+          "observed_agreement": 94.92921492921488
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 777,
+      "mean_f1_floor": 72.6527186278856,
+      "status": {
+        "Base": "scored",
+        "CCE_seed43": "scored",
+        "F2C_10steps": "scored",
+        "F2C_calibvote_seed42": "scored",
+        "F2C_calibvote_seed43": "scored",
+        "F2C_seed43": "scored"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 83.47154947058016,
+          "worst_format_f1": 76.47810359424305,
+          "std_f1": 3.636150873247363,
+          "min_label_recall": 58.18639798488665,
+          "observed_agreement": 89.93564993565
+        },
+        "CCE_seed43": {
+          "mean_f1": 86.5927186883134,
+          "worst_format_f1": 85.39641301400964,
+          "std_f1": 0.9305364381533628,
+          "min_label_recall": 78.15789473684211,
+          "observed_agreement": 92.09781209781211
+        },
+        "F2C_10steps": {
+          "mean_f1": 83.58601551477808,
+          "worst_format_f1": 76.9091244466306,
+          "std_f1": 3.4222737425774046,
+          "min_label_recall": 58.94206549118388,
+          "observed_agreement": 90.06435006435014
+        },
+        "F2C_calibvote_seed42": {
+          "mean_f1": 86.53420570871634,
+          "worst_format_f1": 85.40573425108833,
+          "std_f1": 1.1638960002094658,
+          "min_label_recall": 77.83375314861462,
+          "observed_agreement": 91.99485199485203
+        },
+        "F2C_calibvote_seed43": {
+          "mean_f1": 86.68890757432084,
+          "worst_format_f1": 85.14742866261201,
+          "std_f1": 1.3962435978329868,
+          "min_label_recall": 77.58186397984886,
+          "observed_agreement": 92.0720720720721
+        },
+        "F2C_seed43": {
+          "mean_f1": 87.16411502809513,
+          "worst_format_f1": 85.93440940396493,
+          "std_f1": 0.9599434167195092,
+          "min_label_recall": 81.05263157894737,
+          "observed_agreement": 92.25225225225229
+        }
+      }
+    }
+  }
+}
