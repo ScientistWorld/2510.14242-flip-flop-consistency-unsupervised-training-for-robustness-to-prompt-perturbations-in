@@ -28,8 +28,9 @@ def main() -> None:
     sds = [load_file(str(m / "model/adapter_model.safetensors")) for m in members]
     c0 = cfgs[0]
     for c in cfgs[1:]:
-        for k in ("r", "lora_alpha", "target_modules", "use_rslora", "use_dora", "modules_to_save"):
+        for k in ("r", "lora_alpha", "use_rslora", "use_dora", "modules_to_save"):
             assert c.get(k) == c0.get(k), f"members differ in {k}"
+        assert sorted(c["target_modules"]) == sorted(c0["target_modules"]), "members differ in target_modules"
     assert not c0.get("use_rslora") and not c0.get("use_dora") and not c0.get("rank_pattern") and not c0.get("alpha_pattern")
     keys = set(sds[0])
     assert all(set(sd) == keys for sd in sds), "members have different adapter keys"
