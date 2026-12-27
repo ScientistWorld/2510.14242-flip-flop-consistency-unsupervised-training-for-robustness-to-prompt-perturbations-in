@@ -9,10 +9,16 @@
       "status": {
         "Base": "scored",
         "CCE_seed43": "scored",
+        "CCE_seed44": "scored",
+        "CCE_seed45": "scored",
         "F2C_10steps": "scored",
         "F2C_calibvote_seed42": "scored",
         "F2C_calibvote_seed43": "scored",
-        "F2C_seed43": "scored"
+        "F2C_seed43": "scored",
+        "F2C_seed44": "scored",
+        "F2C_seed45": "scored",
+        "F2C_soup3": "scored",
+        "SupervisedGold_seed42": "scored"
       },
       "templates": "10 PromptSource templates",
       "results": {
@@ -29,6 +35,20 @@
           "std_f1": 1.2364078019000846,
           "min_label_recall": 74.73684210526315,
           "observed_agreement": 94.17131417131411
+        },
+        "CCE_seed44": {
+          "mean_f1": 83.21145916296942,
+          "worst_format_f1": 77.65111948771516,
+          "std_f1": 2.820286516792681,
+          "min_label_recall": 64.23173803526448,
+          "observed_agreement": 90.07579007578995
+        },
+        "CCE_seed45": {
+          "mean_f1": 84.96390482314261,
+          "worst_format_f1": 82.36235632517194,
+          "std_f1": 1.4826188644657634,
+          "min_label_recall": 77.10526315789473,
+          "observed_agreement": 93.04733304733297
         },
         "F2C_10steps": {
           "mean_f1": 75.50375926782212,
@@ -57,6 +77,34 @@
           "std_f1": 0.957760945272858,
           "min_label_recall": 78.6842105263158,
           "observed_agreement": 94.92921492921488
+        },
+        "F2C_seed44": {
+          "mean_f1": 83.97347492863675,
+          "worst_format_f1": 81.1859345153219,
+          "std_f1": 1.6176481759429482,
+          "min_label_recall": 70.78947368421052,
+          "observed_agreement": 92.49535249535236
+        },
+        "F2C_seed45": {
+          "mean_f1": 85.80016965666093,
+          "worst_format_f1": 84.21951576816535,
+          "std_f1": 1.006549388088336,
+          "min_label_recall": 77.63157894736842,
+          "observed_agreement": 94.80337480337471
+        },
+        "F2C_soup3": {
+          "mean_f1": 85.68868407087128,
+          "worst_format_f1": 83.74692874692875,
+          "std_f1": 1.0314972958752024,
+          "min_label_recall": 78.94736842105263,
+          "observed_agreement": 94.4001144001143
+        },
+        "SupervisedGold_seed42": {
+          "mean_f1": 87.2692635336398,
+          "worst_format_f1": 85.43217660381114,
+          "std_f1": 1.2267683345844815,
+          "min_label_recall": 83.15789473684211,
+          "observed_agreement": 93.3762333762333
         }
       }
     },
@@ -69,10 +117,16 @@
       "status": {
         "Base": "scored",
         "CCE_seed43": "scored",
+        "CCE_seed44": "scored",
+        "CCE_seed45": "scored",
         "F2C_10steps": "scored",
         "F2C_calibvote_seed42": "scored",
         "F2C_calibvote_seed43": "scored",
-        "F2C_seed43": "scored"
+        "F2C_seed43": "scored",
+        "F2C_seed44": "scored",
+        "F2C_seed45": "scored",
+        "F2C_soup3": "scored",
+        "SupervisedGold_seed42": "scored"
       },
       "templates": "5 held-out templates never available to methods",
       "results": {
@@ -89,6 +143,20 @@
           "std_f1": 0.9305364381533628,
           "min_label_recall": 78.15789473684211,
           "observed_agreement": 92.09781209781211
+        },
+        "CCE_seed44": {
+          "mean_f1": 85.80535918916483,
+          "worst_format_f1": 82.70863137815927,
+          "std_f1": 1.7973637227001686,
+          "min_label_recall": 71.28463476070529,
+          "observed_agreement": 90.99099099099105
+        },
+        "CCE_seed45": {
+          "mean_f1": 86.41654656987247,
+          "worst_format_f1": 85.27430509376246,
+          "std_f1": 0.880995096963434,
+          "min_label_recall": 77.58186397984886,
+          "observed_agreement": 91.11969111969115
         },
         "F2C_10steps": {
           "mean_f1": 83.58601551477808,
@@ -117,6 +185,34 @@
           "std_f1": 0.9599434167195092,
           "min_label_recall": 81.05263157894737,
           "observed_agreement": 92.25225225225229
+        },
+        "F2C_seed44": {
+          "mean_f1": 86.24850085601665,
+          "worst_format_f1": 85.33092749918552,
+          "std_f1": 0.6727171315994543,
+          "min_label_recall": 77.89473684210526,
+          "observed_agreement": 91.24839124839129
+        },
+        "F2C_seed45": {
+          "mean_f1": 86.85239933550886,
+          "worst_format_f1": 85.93440940396493,
+          "std_f1": 0.894353308261736,
+          "min_label_recall": 80.52631578947368,
+          "observed_agreement": 92.68983268983268
+        },
+        "F2C_soup3": {
+          "mean_f1": 86.77491757063868,
+          "worst_format_f1": 85.93805258307944,
+          "std_f1": 0.7929298157700659,
+          "min_label_recall": 79.21052631578948,
+          "observed_agreement": 91.94337194337196
+        },
+        "SupervisedGold_seed42": {
+          "mean_f1": 87.37699164125783,
+          "worst_format_f1": 85.78173034694774,
+          "std_f1": 0.9365927983691018,
+          "min_label_recall": 77.58186397984886,
+          "observed_agreement": 91.58301158301163
         }
       }
     }
