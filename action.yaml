@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim
-notes: "Final hardening lanes after another worker-node loss. Reference F2C/CCE (777-example test), reference scoring, shortcuts, demos and 5 variants are done and skipped. Runs: paired bootstrap on existing predictions first; lane A F2C_seed44, CCE_seed44, F2C_soup3 (exact mean of 3 F2C seed LoRA deltas, no training), F2C_seed45; lane B F2C_soup2, SupervisedGold_seed42 (shortcut), CCE_seed45; each scored right after training; merge, analysis, bootstrap. Resumable."
+notes: "Short follow-up hardening job (~45 min on a fast node). Everything already trained/scored is skipped. New: F2C_calibvote_seed44 (lane A) and F2C_calibvote_seed45 (lane B) to test whether the debiased-vote variant avoids the seed-44 pseudo-label collapse seen for F2C and CCE, plus F2C_soup2 (exact mean of seed 42+43 LoRA deltas, no training); each scored on the hidden test right after training; merge, analysis, paired bootstrap."

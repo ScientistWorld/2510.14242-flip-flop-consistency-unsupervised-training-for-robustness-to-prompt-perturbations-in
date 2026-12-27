@@ -161,6 +161,7 @@ lane_a() {
   variant CCE_seed44 cuda:0 44 - --loss cce --cce-weight 0.1
   soup F2C_soup3 cuda:0 outputs/F2C "$R/F2C_seed43" "$R/F2C_seed44"
   variant F2C_seed45 cuda:0 45 -
+  variant F2C_calibvote_seed44 cuda:0 44 calib_vote
 }
 
 lane_b() {
@@ -170,6 +171,7 @@ lane_b() {
   soup F2C_soup2 cuda:1 outputs/F2C "$R/F2C_seed43"
   variant SupervisedGold_seed42 cuda:1 42 supervised_gold --loss cce --cce-weight 1.0
   variant CCE_seed45 cuda:1 45 - --loss cce --cce-weight 0.1
+  variant F2C_calibvote_seed45 cuda:1 45 calib_vote
 }
 
 echo "== variants $(date)"
