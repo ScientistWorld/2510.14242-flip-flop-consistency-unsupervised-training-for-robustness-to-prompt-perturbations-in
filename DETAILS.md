@@ -61,6 +61,10 @@ F2C adds a second alignment component. Among templates that voted for the consen
 
 The total per-example objective is zero without strict majority, CCE plus JSD for unanimous confident examples, and CCE plus JSD plus flip KL alignment for split-consensus examples. The reported implementation fine-tunes Qwen2.5-3B-Instruct with LoRA adapters on attention and MLP projections.
 
+## Reference implementation in this gym
+
+`method/train_f2c_rte.py` (run by `scripts/method.sh`; CCE ablation by `scripts/cce.sh`) follows the paper and its released RTE configuration: LoRA r=16, alpha=32, dropout 0.05 on q/k/v/o/gate/up/down projections; AdamW, lr 1e-5, weight decay 0.01, cosine schedule without warmup; 150 optimizer steps with gradient accumulation 32 (one training example with all ten templates per micro-batch, about 4.8 epochs over the 990-example pool); F2C hyperparameters CCE weight 0.4, tau 1.4, k_max 3, f_min 0.05, f_max 0.35, temperature 2.2, beta_jsd 0.35 (CCE-only weight 0.1); prompts in the model's chat format as in the released code; checkpoint selected by mean F1 on the 1000-example derived validation split, evaluated every 10 steps after step 20. The selected adapter is saved to `outputs/F2C/model`. Deviations: validation every 10 rather than 5 steps, no dev-loss early stopping, and the JSD/KL terms follow the paper's equations (the released code differs in places).
+
 ## Main Claims
 
 - **Primary claim:** F2C improves robustness to prompt perturbations by increasing observed agreement while maintaining or improving mean F1.
@@ -73,27 +77,58 @@ The total per-example objective is zero without strict majority, CCE plus JSD fo
 
 ## Metrics
 
-- **mean_f1:** average macro-F1 across prompt templates for a dataset; higher is better.
-- **worst_format_f1:** the lowest macro-F1 among the evaluated prompt templates; higher is better.
-- **std_f1:** standard deviation of macro-F1 across prompt templates; lower is better because it indicates less prompt-format instability.
-- **min_label_recall:** the lowest recall for any label under any prompt template; higher is better and guards against one-label collapse.
-- **observed_agreement:** raw observed agreement across prompt-template predictions for each input, averaged over inputs; higher is better. Per item, it is the probability that two uniformly sampled templates predict the same label.
+All metrics are percentages computed from the label each prompt template yields for each test input.
 
-These metrics must be reported together. Agreement alone is insufficient because a degenerate classifier can be highly consistent while performing poorly.
+- **mean_f1:** average macro-F1 across the ten prompt templates; higher is better.
+- **worst_format_f1:** lowest macro-F1 among the templates; higher is better.
+- **std_f1:** population standard deviation of macro-F1 across templates; lower is better (less prompt-format sensitivity).
+- **min_label_recall:** lowest recall of any label under any template; higher is better (guards against a template collapsing onto one label).
+- **observed_agreement:** for each input, the probability that two different templates give the same label (Σ_c n_c(n_c−1) / (V(V−1)) with V = 10 templates), averaged over inputs; higher is better.
 
-## Core Benchmark
+Agreement alone is not enough: a model that answers the same label everywhere is perfectly consistent and useless. The metrics are always reported and ranked together.
 
-The current gym scores binary textual entailment on RTE with ten semantically equivalent PromptSource/P3 templates. A submitted system writes one prediction vector per example, containing one predicted label for each template. `scripts/evaluate.sh` reads those saved artifacts and writes the aggregate metrics to `scoring/scores.json`.
+## Experiments
 
-Published comparison numbers from the paper are preserved in `scoring/reference.json` for context and automated comparison. This document intentionally describes only the task and measurement protocol.
+- **rte_core** (weight 0.75): the five metrics over the ten PromptSource templates.
+- **rte_unseen_formats** (weight 0.25): the same five metrics over five further templates with the same meaning and binary answer words that are never given to methods: the hidden test holds its own five, and the visible dev slice uses five different ones (`EXTRA_TEMPLATES` in `eval/train/evaluate.py`). Training on the visible extra templates does not help on the hidden ones; it only measures whether robustness carries over to prompt formats the model never saw.
 
-## Evaluation Protocol
+Each experiment's metrics are ranked with the coefficients in `scoring/reference.json`.
 
-Use the classification setting with PromptSource/P3 templates. This workspace vendors the upstream PromptSource SuperGLUE/RTE templates into `data/rte_data.py` so compute-node runs are offline and reproducible while preserving the prompt perturbation set. Training data may come only from the official training split. The official validation split is used for scoring because official test labels are unavailable. Do not train on the official validation labels or tune directly against the validation scores.
+## Task and data
 
-Report every metric as a percentage. `mean_f1`, `worst_format_f1`, `std_f1`, and `min_label_recall` are computed from per-template predictions; `observed_agreement` is computed across templates for each example and then averaged across examples.
+Binary textual entailment on SuperGLUE RTE (label 0 = entailment, 1 = not entailment) with the ten PromptSource/P3 RTE templates vendored in `data/rte_data.py`, each with its own answer words (`Yes`/`No`, or `True`/`False` for one template).
 
-Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, WiC 10, Winogrande 5, HellaSwag 4, StoryCloze 5, ANLI R1/R2/R3 15 each. The paper derives validation splits from training data and uses official validation as test for most datasets; StoryCloze uses the 2016 test file for evaluation.
+- **Training data:** 1990 rows of the official RTE *train* split (`scripts/download.sh` writes `data/downloads/rte/train.jsonl`). They are partitioned in `data/rte_split.json` into a 990-example training pool and a 1000-example labeled validation split (the paper's derived-validation protocol). Training-pool labels must not be used as a training signal; validation labels may be used for model selection. The remaining 500 official-train rows belong to the hidden test and are not shipped.
+- **Visible dev slice:** 277 labeled examples of that validation split (`eval/train/rte_dev_eval.jsonl`), scored by `scripts/evaluate_train.sh` (and `scripts/evaluate.sh`, which writes the same numbers to `scoring/scores.json`).
+- **Hidden test:** 777 examples: the official RTE validation split (277 examples, the paper's test set) plus the 500 official-train rows that are not shipped. Held only by the hidden evaluator; not part of this workspace and must not be fetched or used in any way. The larger test lets paired comparisons between methods resolve differences of about one F1 point.
+
+## What you submit
+
+A method is a directory `outputs/<name>/` whose subdirectory `outputs/<name>/model/` holds its trained model, as either
+
+- a PEFT adapter for the provided base model `data/downloads/Qwen2.5-3B-Instruct` (`adapter_config.json` + `adapter_model.safetensors`), or
+- full safetensors weights with the base model's architecture (`config.json` with the same model type and sizes).
+
+Pickle-format weight files (`.bin`, `.pt`, ...) are refused. Every subdirectory of `outputs/` is scored as a method. A directory without a loadable model (for example a crashed run) is scored as failed.
+
+## How a model is scored
+
+The evaluator runs the model itself. For every input and every template it builds the prompt in the base model's chat format (system prompt, user turn with the rendered template, assistant header; see `CHAT_FORMAT` in `data/rte_data.py`), computes the length-normalized log-likelihood of each label's answer word appended directly after the assistant header, and takes the argmax. Each forward pass sees one rendered prompt. Nothing else a method writes (prediction files, logs, score files) is read, and the tokenizer is always the base model's. The untrained base model is scored as `Base` on the same inputs.
+
+A method is scored as **failed** in both experiments (worst value of every metric: 0 for F1/recall/agreement, 50 for `std_f1`) if its model cannot be loaded, yields non-finite scores, or its `mean_f1` falls more than 2 points below `Base` on the same inputs (or below 60): consistency must not be bought with task accuracy.
+
+## Running it
+
+```bash
+bash scripts/evaluate_train.sh   # visible dev slice -> scoring/scores_train.json
+bash scripts/evaluate.sh         # same numbers -> scoring/scores.json
+```
+
+Both take no arguments, score every method under `outputs/`, and need a GPU for practical speed (a few minutes per method). The hidden test uses the same interface and scoring on its 777 examples and writes `scoring/scores_test.json`.
+
+**Noise.** Scoring is deterministic for a given model, but training is not seed-robust: in this setup some training seeds drift toward one label, and the selected checkpoint then sits a few F1 points lower. On the hidden test, paired differences between two models below about one point of mean F1 are within resampling noise, so compare methods over several seeds.
+
+Published comparison numbers from the paper are kept in `scoring/reference.json`.
 
 ---
 
@@ -523,6 +558,65 @@ Dataset/template setup from the paper: RTE 10 formats, CB 15, WSC 10, COPA 8, Wi
 - Final verification kept the milestone at `core_claim`.
 - Verified strict method-agnostic files, download URLs, scoring coefficients, train/test split independence, and evaluator separation.
 - Fixed default train/test artifact discovery so optional auxiliary held-out outputs cannot contaminate the core RTE score set, then re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 1.3h | **GPU**: 5.5h
+- **Jobs**: 15 total (10 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-23 19:22] - none
+- Started from a partially populated F2C reproduction workspace.
+- Read the paper markdown and checked the PDF for the missing code-release link.
+
+### [2026-06-23 19:22] - method_runs
+- Confirmed the implementation contains the paper's actual F2C computation: strict majority pseudo-labeling, CCE, confidence-based CC/NC split, JSD within CC, and KL alignment from NC to the CC mixture.
+- Existing compute artifacts show the method, baseline, and evaluator run end-to-end on RTE.
+
+### [2026-06-23 19:22] - core_claim
+- Existing RTE official-validation artifacts show F2C improves mean F1, lowers across-format F1 standard deviation, and increases observed agreement relative to the matching base model.
+- Added official-code-release notes and aligned the next run's defaults with the public RTE hyperparameter configuration.
+
+### [2026-06-23 19:25] - core_claim
+- Audited the continuation workspace and kept the milestone at `core_claim`: the RTE core result is supported, but the checked `core_claim_plus` item was not justified by a separate setting.
+- Tightened the runnable code before resubmission by aligning default F2C hyperparameters with the public RTE config, accumulating gradients only on examples with a consensus loss, using PromptSource/P3 RTE templates with template-specific answer verbalizers, restoring paper-style validation mean-F1 checkpoint selection, and making `scripts/reproduce.sh` regenerate Base, CCE, and F2C artifacts from a clean state.
+
+### [2026-06-23 23:04] - core_claim
+- Job `c697287e-918` completed Base and CCE under the corrected PromptSource/Qwen2.5-3B setup, then was killed by scheduler node reassignment shortly after F2C training began.
+- Base scored mean F1 71.47, std F1 8.71, and observed agreement 78.76; CCE scored mean F1 72.70, std F1 7.47, and observed agreement 79.60.
+- Made `scripts/reproduce.sh` resumable and prepared a focused F2C-only retry that preserves the completed Base and CCE artifacts.
+
+### [2026-06-23 23:34] - core_claim
+- Job `5d3ce46a-d42` completed the missing F2C stage and validated the full RTE score file.
+- Final audited RTE scores are Base 71.47 / 8.71 / 78.76, CCE 72.70 / 7.47 / 79.60, and F2C 72.41 / 7.86 / 79.73 for mean F1 / std F1 / observed agreement.
+- F2C improves all three target metrics over the matching Base artifact, satisfying the core prompt-robustness claim with both benefit and constraint metrics.
+
+### [2026-06-24 09:33] - core_claim
+- Refreshed the reusable evaluator to compute the full target metric set directly from saved prediction artifacts: mean F1, worst-format F1, F1 standard deviation, minimum label recall, and observed agreement.
+- Revalidated the workspace with `python validate.py --compare`; all structural checks passed and the final RTE artifacts still support `core_claim`.
+
+### [2026-06-24 09:39] - core_claim
+- Final verification kept the milestone at `core_claim`.
+- Removed method-name leakage from strict method-agnostic documentation, centralized train/test scoring on the shared evaluator metrics, verified all download URLs return HTTP 200, and re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
+
+### [2026-06-24 09:45] - core_claim
+- Prepared an additional RTE held-out prompt-format experiment matching Section 5.3: train F2C on formats 0-4 and evaluate Base/F2C on formats 5-9.
+- Added reusable format-id scoring for base and adapter prediction artifacts plus `scripts/heldout_formats.sh`.
+- Milestone remains `core_claim` until the compute job completes and shows the held-out-format setting supports the claim.
+
+### [2026-06-24 09:50] - core_claim
+- Final verification kept the milestone at `core_claim`.
+- Verified strict method-agnostic files, download URLs, scoring coefficients, train/test split independence, and evaluator separation.
+- Fixed default train/test artifact discovery so optional auxiliary held-out outputs cannot contaminate the core RTE score set, then re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
+
+### [2026-12-30 12:00] - core_claim
+- Hardening (iteration 11): the hidden test now runs the submitted model itself on 777 examples held only in `eval/test/` (official RTE validation + 500 never-shipped official-train rows), with worst values for failed or invalid submissions, an accuracy floor relative to the untrained base, and a second scored experiment on five hidden unseen templates.
+- Reference retrained at the paper's settings (chat template, 150 steps x 32 accumulation, dev-F1 selection): Base 74.65 / 10.26 / 84.14, CCE 85.37 / 0.98 / 93.89, F2C 85.66 / 0.95 / 94.52 (mean F1 / std F1 / agreement). F2C beats CCE at all four seeds (paired raw-rank gap +0.88 to +6.18; agreement gap mean +1.39, paper +1.69).
+- All red-team shortcuts that paid now fail with worst values; supervised training on gold labels (+2.43) remains detectable only by inspection. Details in `HARDENING.md`.
 
 </details>
 
