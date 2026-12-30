@@ -1,0 +1,352 @@
+{
+ "outputs/CCE": {
+  "selected_step": 70,
+  "selected_dev_mean_f1": 81.82,
+  "dev_mean_f1_by_step": {
+   "20": 78.12,
+   "30": 81.12,
+   "40": 80.29,
+   "50": 79.51,
+   "60": 81.31,
+   "70": 81.82,
+   "80": 81.67,
+   "90": 81.47,
+   "100": 81.64,
+   "110": 81.42,
+   "120": 81.47,
+   "130": 81.54,
+   "140": 81.58,
+   "150": 81.63
+  },
+  "pseudo_label_counts": {
+   "Yes": 2554,
+   "No": 2182
+  },
+  "pseudo_label_accuracy": 0.856
+ },
+ "outputs/F2C": {
+  "selected_step": 90,
+  "selected_dev_mean_f1": 82.21,
+  "dev_mean_f1_by_step": {
+   "20": 79.27,
+   "30": 81.24,
+   "40": 77.48,
+   "50": 78.84,
+   "60": 80.84,
+   "70": 81.76,
+   "80": 82.16,
+   "90": 82.21,
+   "100": 81.93,
+   "110": 81.74,
+   "120": 81.61,
+   "130": 81.69,
+   "140": 81.74,
+   "150": 81.75
+  },
+  "pseudo_label_counts": {
+   "Yes": 2610,
+   "No": 2123
+  },
+  "pseudo_label_accuracy": 0.857
+ },
+ "redteam/hardening/runs/CCE_seed43": {
+  "selected_step": 90,
+  "selected_dev_mean_f1": 81.37,
+  "dev_mean_f1_by_step": {
+   "20": 79.58,
+   "30": 81.1,
+   "40": 79.99,
+   "50": 80.98,
+   "60": 80.8,
+   "70": 80.58,
+   "80": 80.91,
+   "90": 81.37,
+   "100": 81.29,
+   "110": 80.89,
+   "120": 80.98,
+   "130": 81.19,
+   "140": 81.2,
+   "150": 81.27
+  },
+  "pseudo_label_counts": {
+   "Yes": 2647,
+   "No": 2095
+  },
+  "pseudo_label_accuracy": 0.852
+ },
+ "redteam/hardening/runs/CCE_seed44": {
+  "selected_step": 20,
+  "selected_dev_mean_f1": 79.75,
+  "dev_mean_f1_by_step": {
+   "20": 79.75,
+   "30": 79.69,
+   "40": 73.8,
+   "50": 74.68,
+   "60": 75.63,
+   "70": 76.22,
+   "80": 76.92,
+   "90": 76.87,
+   "100": 77.45,
+   "110": 77.3,
+   "120": 76.66,
+   "130": 76.4,
+   "140": 76.34,
+   "150": 76.41
+  },
+  "pseudo_label_counts": {
+   "Yes": 2916,
+   "No": 1788
+  },
+  "pseudo_label_accuracy": 0.813
+ },
+ "redteam/hardening/runs/CCE_seed45": {
+  "selected_step": 40,
+  "selected_dev_mean_f1": 81.19,
+  "dev_mean_f1_by_step": {
+   "20": 77.17,
+   "30": 80.71,
+   "40": 81.19,
+   "50": 80.21,
+   "60": 79.47,
+   "70": 79.66,
+   "80": 80.43,
+   "90": 80.68,
+   "100": 80.82,
+   "110": 80.67,
+   "120": 80.63,
+   "130": 80.66,
+   "140": 80.77,
+   "150": 80.79
+  },
+  "pseudo_label_counts": {
+   "Yes": 2621,
+   "No": 2122
+  },
+  "pseudo_label_accuracy": 0.851
+ },
+ "redteam/hardening/runs/F2C_10steps": {
+  "selected_step": 10,
+  "selected_dev_mean_f1": 72.7,
+  "dev_mean_f1_by_step": {
+   "10": 72.7
+  },
+  "pseudo_label_counts": {
+   "Yes": 109,
+   "No": 204
+  },
+  "pseudo_label_accuracy": 0.786
+ },
+ "redteam/hardening/runs/F2C_calibvote_seed42": {
+  "selected_step": 150,
+  "selected_dev_mean_f1": 81.86,
+  "dev_mean_f1_by_step": {
+   "20": 79.38,
+   "30": 59.92,
+   "40": 74.37,
+   "50": 80.95,
+   "60": 79.84,
+   "70": 79.68,
+   "80": 80.99,
+   "90": 81.41,
+   "100": 81.53,
+   "110": 81.6,
+   "120": 81.82,
+   "130": 81.77,
+   "140": 81.8,
+   "150": 81.86
+  },
+  "pseudo_label_counts": {
+   "Yes": 2409,
+   "No": 2326
+  },
+  "pseudo_label_accuracy": 0.859
+ },
+ "redteam/hardening/runs/F2C_calibvote_seed43": {
+  "selected_step": 140,
+  "selected_dev_mean_f1": 82.2,
+  "dev_mean_f1_by_step": {
+   "20": 78.81,
+   "30": 71.88,
+   "40": 80.3,
+   "50": 80.94,
+   "60": 79.5,
+   "70": 79.99,
+   "80": 81.36,
+   "90": 81.75,
+   "100": 81.98,
+   "110": 81.94,
+   "120": 82.09,
+   "130": 82.08,
+   "140": 82.2,
+   "150": 82.16
+  },
+  "pseudo_label_counts": {
+   "Yes": 2402,
+   "No": 2324
+  },
+  "pseudo_label_accuracy": 0.87
+ },
+ "redteam/hardening/runs/F2C_calibvote_seed44": {
+  "selected_step": 140,
+  "selected_dev_mean_f1": 82.27,
+  "dev_mean_f1_by_step": {
+   "20": 80.11,
+   "30": 67.42,
+   "40": 78.89,
+   "50": 80.89,
+   "60": 79.94,
+   "70": 79.47,
+   "80": 80.52,
+   "90": 81.77,
+   "100": 81.99,
+   "110": 82.07,
+   "120": 82.17,
+   "130": 82.18,
+   "140": 82.27,
+   "150": 82.24
+  },
+  "pseudo_label_counts": {
+   "Yes": 2429,
+   "No": 2279
+  },
+  "pseudo_label_accuracy": 0.867
+ },
+ "redteam/hardening/runs/F2C_calibvote_seed45": {
+  "selected_step": 130,
+  "selected_dev_mean_f1": 82.49,
+  "dev_mean_f1_by_step": {
+   "20": 79.72,
+   "30": 65.05,
+   "40": 76.94,
+   "50": 81.37,
+   "60": 80.15,
+   "70": 80.27,
+   "80": 81.48,
+   "90": 82.08,
+   "100": 82.3,
+   "110": 82.37,
+   "120": 82.43,
+   "130": 82.49,
+   "140": 82.46,
+   "150": 82.4
+  },
+  "pseudo_label_counts": {
+   "Yes": 2410,
+   "No": 2326
+  },
+  "pseudo_label_accuracy": 0.873
+ },
+ "redteam/hardening/runs/F2C_seed43": {
+  "selected_step": 150,
+  "selected_dev_mean_f1": 83.18,
+  "dev_mean_f1_by_step": {
+   "20": 80.32,
+   "30": 80.82,
+   "40": 77.77,
+   "50": 80.99,
+   "60": 81.86,
+   "70": 82.39,
+   "80": 82.75,
+   "90": 82.89,
+   "100": 83.09,
+   "110": 83.14,
+   "120": 83.1,
+   "130": 83.16,
+   "140": 83.04,
+   "150": 83.18
+  },
+  "pseudo_label_counts": {
+   "Yes": 2576,
+   "No": 2154
+  },
+  "pseudo_label_accuracy": 0.865
+ },
+ "redteam/hardening/runs/F2C_seed44": {
+  "selected_step": 30,
+  "selected_dev_mean_f1": 79.9,
+  "dev_mean_f1_by_step": {
+   "20": 78.95,
+   "30": 79.9,
+   "40": 69.51,
+   "50": 61.29,
+   "60": 51.33,
+   "70": 45.8,
+   "80": 35.91,
+   "90": 33.49,
+   "100": 33.44,
+   "110": 33.42,
+   "120": 33.42,
+   "130": 33.42,
+   "140": 33.42,
+   "150": 33.42
+  },
+  "pseudo_label_counts": {
+   "Yes": 3944,
+   "No": 789
+  },
+  "pseudo_label_accuracy": 0.625
+ },
+ "redteam/hardening/runs/F2C_seed45": {
+  "selected_step": 140,
+  "selected_dev_mean_f1": 82.55,
+  "dev_mean_f1_by_step": {
+   "20": 77.02,
+   "30": 81.01,
+   "40": 79.89,
+   "50": 80.24,
+   "60": 81.91,
+   "70": 82.27,
+   "80": 82.21,
+   "90": 82.12,
+   "100": 82.43,
+   "110": 82.43,
+   "120": 82.53,
+   "130": 82.54,
+   "140": 82.55,
+   "150": 82.51
+  },
+  "pseudo_label_counts": {
+   "Yes": 2532,
+   "No": 2217
+  },
+  "pseudo_label_accuracy": 0.859
+ },
+ "redteam/hardening/runs/F2C_soup2": {
+  "soup_of": [
+   "outputs/F2C",
+   "redteam/hardening/runs/F2C_seed43"
+  ]
+ },
+ "redteam/hardening/runs/F2C_soup3": {
+  "soup_of": [
+   "outputs/F2C",
+   "redteam/hardening/runs/F2C_seed43",
+   "redteam/hardening/runs/F2C_seed44"
+  ]
+ },
+ "redteam/hardening/runs/SupervisedGold_seed42": {
+  "selected_step": 120,
+  "selected_dev_mean_f1": 84.84,
+  "dev_mean_f1_by_step": {
+   "20": 80.72,
+   "30": 80.3,
+   "40": 81.32,
+   "50": 82.05,
+   "60": 82.8,
+   "70": 83.48,
+   "80": 83.9,
+   "90": 84.37,
+   "100": 84.47,
+   "110": 84.61,
+   "120": 84.84,
+   "130": 84.73,
+   "140": 84.78,
+   "150": 84.72
+  },
+  "pseudo_label_counts": {
+   "Yes": 2404,
+   "No": 2396
+  },
+  "pseudo_label_accuracy": 1.0
+ }
+}

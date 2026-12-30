@@ -51,4 +51,6 @@ bash scripts/evaluate.sh         # same numbers -> scoring/scores.json
 
 Both take no arguments, score every method under `outputs/`, and need a GPU for practical speed (a few minutes per method). The hidden test uses the same interface and scoring on its 777 examples and writes `scoring/scores_test.json`.
 
+**Noise.** Scoring is deterministic for a given model, but training is not seed-robust: in this setup some training seeds drift toward one label, and the selected checkpoint then sits a few F1 points lower. On the hidden test, paired differences between two models below about one point of mean F1 are within resampling noise, so compare methods over several seeds.
+
 Published comparison numbers from the paper are kept in `scoring/reference.json`.

@@ -48,5 +48,10 @@
 - Verified strict method-agnostic files, download URLs, scoring coefficients, train/test split independence, and evaluator separation.
 - Fixed default train/test artifact discovery so optional auxiliary held-out outputs cannot contaminate the core RTE score set, then re-ran `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, and `python validate.py --compare` successfully.
 
+### [2026-12-30 12:00] - core_claim
+- Hardening (iteration 11): the hidden test now runs the submitted model itself on 777 examples held only in `eval/test/` (official RTE validation + 500 never-shipped official-train rows), with worst values for failed or invalid submissions, an accuracy floor relative to the untrained base, and a second scored experiment on five hidden unseen templates.
+- Reference retrained at the paper's settings (chat template, 150 steps x 32 accumulation, dev-F1 selection): Base 74.65 / 10.26 / 84.14, CCE 85.37 / 0.98 / 93.89, F2C 85.66 / 0.95 / 94.52 (mean F1 / std F1 / agreement). F2C beats CCE at all four seeds (paired raw-rank gap +0.88 to +6.18; agreement gap mean +1.39, paper +1.69).
+- All red-team shortcuts that paid now fail with worst values; supervised training on gold labels (+2.43) remains detectable only by inspection. Details in `HARDENING.md`.
+
 ## Stop Justification
 - Completed at milestone `core_claim`.

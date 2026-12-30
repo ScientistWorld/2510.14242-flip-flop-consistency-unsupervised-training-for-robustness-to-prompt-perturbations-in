@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim
-notes: "Short follow-up hardening job (~45 min on a fast node). Everything already trained/scored is skipped. New: F2C_calibvote_seed44 (lane A) and F2C_calibvote_seed45 (lane B) to test whether the debiased-vote variant avoids the seed-44 pseudo-label collapse seen for F2C and CCE, plus F2C_soup2 (exact mean of seed 42+43 LoRA deltas, no training); each scored on the hidden test right after training; merge, analysis, paired bootstrap."
+notes: "Hardening complete (see HARDENING.md). Hidden test now runs the submitted model itself on 777 examples held only in eval/test/ (RTE validation + 500 never-shipped train rows), worst values for failed/invalid/below-floor submissions, unseen-template experiment, sha256-checked base. Reference retrained at paper settings: F2C 85.66 F1 / 0.95 std / 94.52 agreement vs CCE 85.37/0.98/93.89 and Base 74.65/10.26/84.14; F2C beats CCE at all 4 seeds (paired bootstrap CI for seed 42 excludes 0). All paying red-team shortcuts now score worst (-229.1); gold-label supervision (+2.43) left to inspection. Unfixed: single-run gains < ~1 raw rank point are within test noise; one of four seeds collapses for both F2C and CCE in the scaled 990-example pool. scripts/run.sh reproduces the reference end to end."
