@@ -1,0 +1,60 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "train",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 69.62412736623371,
+      "status": {
+        "Base": "scored",
+        "F2C_calibvote_seed45": "scored"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 71.62412736623371,
+          "worst_format_f1": 50.89310986964618,
+          "std_f1": 8.768300888861592,
+          "min_label_recall": 20.54794520547945,
+          "observed_agreement": 85.08624147613327
+        },
+        "F2C_calibvote_seed45": {
+          "mean_f1": 83.047244999382,
+          "worst_format_f1": 81.54129591156756,
+          "std_f1": 1.1009558227202219,
+          "min_label_recall": 77.86259541984732,
+          "observed_agreement": 91.44805455274778
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "train",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 277,
+      "mean_f1_floor": 69.62412736623371,
+      "status": {
+        "Base": "scored",
+        "F2C_calibvote_seed45": "scored"
+      },
+      "templates": "5 extra templates (visible; the hidden test uses different ones)",
+      "results": {
+        "Base": {
+          "mean_f1": 79.96728317763204,
+          "worst_format_f1": 75.44228758948302,
+          "std_f1": 2.366271613006072,
+          "min_label_recall": 60.273972602739725,
+          "observed_agreement": 90.39711191335739
+        },
+        "F2C_calibvote_seed45": {
+          "mean_f1": 84.75634072224162,
+          "worst_format_f1": 83.35684430512018,
+          "std_f1": 1.1078771642600653,
+          "min_label_recall": 77.86259541984732,
+          "observed_agreement": 91.11913357400722
+        }
+      }
+    }
+  }
+}
