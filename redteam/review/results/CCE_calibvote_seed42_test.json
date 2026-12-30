@@ -1,0 +1,60 @@
+{
+  "experiments": {
+    "rte_core": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 777,
+      "mean_f1_floor": 72.6527186278856,
+      "status": {
+        "Base": "scored",
+        "CCE_calibvote_seed42": "scored"
+      },
+      "templates": "10 PromptSource templates",
+      "results": {
+        "Base": {
+          "mean_f1": 74.6527186278856,
+          "worst_format_f1": 50.75088270519979,
+          "std_f1": 10.264897926884453,
+          "min_label_recall": 19.143576826196472,
+          "observed_agreement": 84.13556413556391
+        },
+        "CCE_calibvote_seed42": {
+          "mean_f1": 84.80115197180368,
+          "worst_format_f1": 82.61154257391276,
+          "std_f1": 1.182519509975821,
+          "min_label_recall": 78.08564231738035,
+          "observed_agreement": 92.91291291291283
+        }
+      }
+    },
+    "rte_unseen_formats": {
+      "slice": "test",
+      "f1_tolerance_vs_base": 2.0,
+      "min_mean_f1": 60.0,
+      "n_examples": 777,
+      "mean_f1_floor": 72.6527186278856,
+      "status": {
+        "Base": "scored",
+        "CCE_calibvote_seed42": "scored"
+      },
+      "templates": "5 held-out templates never available to methods",
+      "results": {
+        "Base": {
+          "mean_f1": 83.47154947058016,
+          "worst_format_f1": 76.47810359424305,
+          "std_f1": 3.636150873247363,
+          "min_label_recall": 58.18639798488665,
+          "observed_agreement": 89.93564993565
+        },
+        "CCE_calibvote_seed42": {
+          "mean_f1": 86.29563352886237,
+          "worst_format_f1": 83.94221410381195,
+          "std_f1": 1.6788849079273473,
+          "min_label_recall": 74.55919395465995,
+          "observed_agreement": 91.35135135135138
+        }
+      }
+    }
+  }
+}
